@@ -10,3 +10,4 @@ reports/
 *.parquet
 .env
 .env.*
+.scratch/

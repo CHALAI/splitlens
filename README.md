@@ -1,14 +1,43 @@
 # SplitLens
 
-**The carrier paid the customer. The customer paid the carrier.** Two records can share every character trigram and still reverse who paid whom. SplitLens finds overlapping training and evaluation records, highlights edits that warrant a second look and lets you save a decision per evaluation row.
+**Build a text holdout and check what crossed the split.** SplitLens keeps related examples together, explains why records belong to the same group, and verifies a saved split against its source. Already have train and test files? Audit them and review near matches in a browser. Everything runs locally with Python 3.10+ and its standard library.
 
-[Download the offline review demo](https://github.com/CHALAI/splitlens/releases/latest/download/splitlens.html) · [Get the Python wheel](https://github.com/CHALAI/splitlens/releases/latest) · [PAWS-Wiki experiment](experiments/README.md)
+[Open the split demo](https://github.com/CHALAI/splitlens/releases/download/v0.3.0/partition.html) · [Review existing files](https://github.com/CHALAI/splitlens/releases/download/v0.3.0/splitlens.html) · [Get the wheel](https://github.com/CHALAI/splitlens/releases/latest) · [SMS study](experiments/sms/) · [PAWS-Wiki study](experiments/README.md)
+
+![Inspecting a chain of links and class coverage in a SplitLens holdout](docs/partition.png)
+
+## Build a test set from one file
+
+Run these commands in a source checkout. Pick a new output directory and keep it private. The split files contain your original rows.
+
+```sh
+python3 -m splitlens partition --input examples/partition/dispatch.csv \
+  --id id --group account --label label --eval-fraction 0.25 --seed 73129 \
+  --out reports/dispatch-v1
+python3 -m splitlens verify --input examples/partition/dispatch.csv --out reports/dispatch-v1
+```
+
+Open `reports/dispatch-v1/report.html`. The split has 18 training and 6 evaluation rows. Follow row 1 through a chain of eight linked records. A shared account can connect two tickets even when they describe different problems. **All three L2 tickets stay together**, leaving that class untested. A clean overlap check by itself says little about class coverage.
+
+The planner finds the closest possible evaluation size under the links you specified. It then tries to balance classes, with no guarantee of an optimal class mix. Verification rebuilds the split. Keep the printed report digest separately if you need to check against a trusted copy.
+
+[Partition a CSV or JSONL](docs/partition.md) · [Read the report](docs/partition-review.md) · [Algorithm and limits](docs/partition-method.md) · [Sweep similarity cutoffs](docs/sensitivity.md)
+
+## Does overlap change a model score?
+
+In [20 splits of the UCI SMS corpus](experiments/sms/), **54.3% of spam test appearances** in random splits were linked to training, counting indirect paths. Holding the test set fixed and matching training size and class counts, removing linked training rows changed recall by −0.67 percentage points for a word model and +0.68 for a trigram model. Exposure alone did not predict the direction of the change.
+
+The [offline cutoff comparison](https://github.com/CHALAI/splitlens/releases/download/v0.3.0/sensitivity.html) asks a separate question. For each new split, how many test rows of **either class** match training directly at a fixed threshold, and how many of the same rows remain in evaluation?
+
+## Audit an existing split
+
+**The carrier paid the customer. The customer paid the carrier.** Two records can share every character trigram and still reverse who paid whom. Inspect edits and save a decision for each evaluation row.
 
 ![Reviewing the direction of a payment in SplitLens](docs/preview.png)
 
 ## Try a review in one minute
 
-Open the downloaded HTML. It compares [12 fictional dispatch requests with 15 training records](examples/dispatch/). Look at **Eval #9**. Its similarity is 1.000, yet swapping two nouns changes the payment direction. Choose candidate **3** in **Near match** to see a lower-scoring sentence that preserves who paid whom. Press **3** to mark it unsure, add a note and choose **Save review**. Reload the page, choose **Load review** and check that the decision survived. Try the negation in #2 and the weight change in #3.
+Open the [offline review demo](https://github.com/CHALAI/splitlens/releases/download/v0.3.0/splitlens.html). It compares [12 fictional dispatch requests with 15 training records](examples/dispatch/). Look at **Eval #9**. Its similarity is 1.000, yet swapping two nouns changes the payment direction. Choose candidate **3** in **Near match** to see a lower-scoring sentence that preserves who paid whom. Press **3** to mark it unsure, add a note and choose **Save review**. Reload the page, choose **Load review** and check that the decision survived. Try the negation in #2 and the weight change in #3.
 
 The tool checks normalized text, character trigrams, optional IDs and optional group keys. Its local Python CLI has no runtime dependencies beyond the standard library. Reports omit text, paths and key values unless you opt in to text excerpts. An audit never edits your data.
 
