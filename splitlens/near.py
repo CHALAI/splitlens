@@ -22,12 +22,23 @@ class Hit:
     size_sum: int
 
 
+def _signature(grams: set[int]) -> int:
+    """Bit collisions can hide differences but can never create differences."""
+    mask = 0
+    for gram in grams:
+        mask |= 1 << (gram % 1024)
+    return mask
+
+
 class NearIndex:
     """Index distinct texts and verify every candidate using exact arithmetic."""
 
-    def __init__(self, texts: dict[str, list[int]], min_chars: int, threshold: Fraction):
+    def __init__(self, texts: dict[str, list[int]], min_chars: int, threshold: Fraction,
+                 *, use_bound: bool = True):
         p, q = threshold.numerator, threshold.denominator
         self.p, self.q = p, q
+        self.use_bound = use_bound
+        self.pruned = 0
         # If Dice >= p/q, intersection >= p/(2q-p) times *each* set size.
         self.divisor = 2 * q - p
         df = Counter()
@@ -39,13 +50,13 @@ class NearIndex:
         order = sorted(df, key=lambda gram: (df[gram], gram))
         self.rank = {gram: i for i, gram in enumerate(order)}
         self.postings: dict[int, list[tuple[int, int]]] = defaultdict(list)
-        self.docs: list[tuple[str, set[int], int, int]] = []
+        self.docs: list[tuple[str, set[int], int, int, int]] = []
         for text, (first, count) in texts.items():
             if len(text) < min_chars:
                 continue
             grams = {self.rank[g] for g in trigrams(text)}
             doc = len(self.docs)
-            self.docs.append((text, grams, first, count))
+            self.docs.append((text, grams, first, count, _signature(grams) if use_bound else 0))
             for gram in sorted(grams)[: self._prefix_size(len(grams))]:
                 self.postings[gram].append((len(grams), doc))
         for entries in self.postings.values():
@@ -67,6 +78,9 @@ class NearIndex:
         low, high = self._minimum(size), size * self.divisor // self.p
         if len(known) < low:
             return
+        signature = _signature(known) if self.use_bound else 0
+        unknown = size - len(known)
+        margin = self.q - self.p
         seen: set[int] = set()
         for gram in sorted(known)[: self._prefix_size(size)]:
             entries = self.postings.get(gram, ())
@@ -77,11 +91,16 @@ class NearIndex:
                 if doc in seen:
                     continue
                 seen.add(doc)
-                other, grams, first, count = self.docs[doc]
+                other, grams, first, count, mask = self.docs[doc]
                 if text == other:  # handled independently by the exact check
+                    continue
+                size_sum = size + len(grams)
+                # Dice = 1 - |A xor B| / (|A|+|B|). Each differing bit
+                # witnesses at least one difference. OOV grams never match.
+                if self.use_bound and self.q * ((signature ^ mask).bit_count() + unknown) > margin * size_sum:
+                    self.pruned += 1
                     continue
                 self.comparisons += 1
                 overlap = len(known & grams)
-                size_sum = size + len(grams)
                 if 2 * self.q * overlap >= self.p * size_sum:
                     yield Hit(other, first, count, overlap, size_sum)
