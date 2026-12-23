@@ -1,0 +1,11 @@
+.DS_Store
+.env*
+node_modules/
+.qa/
+.scratch/
+__pycache__/
+*.pyc
+.venv/
+build/
+dist/
+*.egg-info/
