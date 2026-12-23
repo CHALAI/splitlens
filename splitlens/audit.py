@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
 import unicodedata
 from dataclasses import dataclass
 from fractions import Fraction
 from pathlib import Path
 
 from . import __version__
+from .cues import cues
 from .near import NearIndex
 from .records import Fields, Record, records
 
@@ -76,6 +79,7 @@ def _best_near(index: NearIndex, text: str) -> dict | None:
         return None
     return dict(
         train_row=best.first,
+        cues=cues(best.text, text),
         count=total,
         score=round(2 * best.overlap / best.size_sum, 6),
         shared_trigrams=best.overlap,
@@ -83,9 +87,18 @@ def _best_near(index: NearIndex, text: str) -> dict | None:
     )
 
 
-def audit(train: Path, evaluation: Path, options: Options = Options()) -> dict:
+def audit(train: Path, evaluation: Path, options: Options = Options(), *,
+          flags: dict[int, list[str]] | None = None) -> dict:
     """Return the same JSON-compatible report used by both CLI renderers."""
     train_stats, eval_stats = _stats(), _stats()
+    digest = hashlib.sha256()
+
+    def observed(path: Path, split: str):
+        digest.update(split.encode("ascii") + b"\n")
+        for number, row in enumerate(records(path, options.fields, split), 1):
+            digest.update(json.dumps([row.text, row.identifier, row.group],
+                                     ensure_ascii=False).encode("utf-8") + b"\n")
+            yield number, row
     checks = ["exact"]
     if not options.exact_only:
         checks.append("near")
@@ -96,7 +109,7 @@ def audit(train: Path, evaluation: Path, options: Options = Options()) -> dict:
     # Each distinct nonempty key needs only its first row and total multiplicity.
     lookup: dict[str, dict[str, list[int]]] = {k: {} for k in checks if k != "near"}
     excerpts = {}
-    for number, row in enumerate(records(train, options.fields, "train"), 1):
+    for number, row in observed(train, "train"):
         for check, value in _keys(row, train_stats, options).items():
             if value:
                 entry = lookup[check].setdefault(value, [number, 0])
@@ -111,7 +124,7 @@ def audit(train: Path, evaluation: Path, options: Options = Options()) -> dict:
     findings = []
     flagged = 0
     counts = dict.fromkeys(checks, 0)
-    for number, row in enumerate(records(evaluation, options.fields, "eval"), 1):
+    for number, row in observed(evaluation, "eval"):
         keys = _keys(row, eval_stats, options)
         matches = {}
         for check in checks:
@@ -125,6 +138,8 @@ def audit(train: Path, evaluation: Path, options: Options = Options()) -> dict:
                 matches[check] = dict(train_row=first, count=count)
         if matches:
             flagged += 1
+            if flags is not None:
+                flags[number] = list(matches)
             for check in matches:
                 counts[check] += 1
             if options.limit and len(findings) >= options.limit:
@@ -138,6 +153,7 @@ def audit(train: Path, evaluation: Path, options: Options = Options()) -> dict:
 
     return {
         "schema_version": 1,
+        "input_id": digest.hexdigest(),
         "splitlens_version": __version__,
         "settings": {
             "checks": checks,

@@ -8,12 +8,14 @@ import os
 import re
 import sys
 import tempfile
+from collections.abc import Iterable
 from fractions import Fraction
 from pathlib import Path
 
 from . import __version__
 from .audit import Options, audit
 from .records import Fields
+from .review import manifest, read_decisions
 from .render import html_report, terminal
 
 
@@ -45,6 +47,8 @@ def _parser() -> argparse.ArgumentParser:
                         help="include sensitive 160-character text excerpts in reports")
     parser.add_argument("--json", type=Path, help="write JSON report to file")
     parser.add_argument("--html", type=Path, help="write self-contained HTML report to file")
+    parser.add_argument("--review", type=Path, help="load human decisions for this exact report")
+    parser.add_argument("--manifest", type=Path, help="write JSONL statuses for every evaluation row")
     parser.add_argument("--fail-on", choices=("none", "any", "exact", "near", "id", "group"),
                         default="none", help="return 1 on selected findings (default: none)")
     return parser
@@ -52,7 +56,11 @@ def _parser() -> argparse.ArgumentParser:
 
 def _validate_outputs(args) -> None:
     paths = [args.train, args.eval]
-    for output in [args.json, args.html]:
+    if args.review is not None:
+        if args.manifest is None:
+            raise ValueError("--review requires --manifest.")
+        paths.append(args.review)
+    for output in [args.json, args.html, args.manifest]:
         if output is None:
             continue
         if output.is_symlink() or (output.exists() and not output.is_file()):
@@ -70,14 +78,17 @@ def _validate_outputs(args) -> None:
         paths.append(output)
 
 
-def _write(path: Path, content: str) -> None:
+def _write(path: Path, content: str | Iterable[str]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.NamedTemporaryFile(
         mode="w", encoding="utf-8", dir=path.parent, delete=False
     ) as temp:
         tmp = Path(temp.name)
         try:
-            temp.write(content)
+            if isinstance(content, str):
+                temp.write(content)
+            else:
+                temp.writelines(content)
             temp.close()
             os.replace(tmp, path)
         finally:
@@ -96,7 +107,11 @@ def main(argv=None) -> int:
                 or (args.fail_on == "group" and not args.group)):
             raise ValueError("--fail-on requires the corresponding check to be enabled.")
         _validate_outputs(args)
-        report = audit(args.train, args.eval, options)
+        flags = {} if args.manifest else None
+        report = audit(args.train, args.eval, options, flags=flags)
+        if flags is not None:
+            decisions = read_decisions(args.review, report) if args.review else {}
+            _write(args.manifest, manifest(report, flags, decisions))
         if args.json:
             _write(args.json, json.dumps(report, ensure_ascii=False, indent=2) + "\n")
         if args.html:

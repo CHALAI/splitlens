@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "splitlens"
-version = "0.1.0"
+version = "0.2.0"
 description = "Inspect train and evaluation text splits for cross-split overlap, offline."
 readme = "README.md"
 license = {text = "MIT"}

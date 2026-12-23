@@ -15,6 +15,7 @@ def trigrams(text: str) -> set[str]:
 
 @dataclass(frozen=True, slots=True)
 class Hit:
+    text: str
     first: int
     count: int
     overlap: int
@@ -83,4 +84,4 @@ class NearIndex:
                 overlap = len(known & grams)
                 size_sum = size + len(grams)
                 if 2 * self.q * overlap >= self.p * size_sum:
-                    yield Hit(first, count, overlap, size_sum)
+                    yield Hit(other, first, count, overlap, size_sum)
