@@ -2,14 +2,17 @@
 
 from __future__ import annotations
 
+import json
 from html import escape
 from pathlib import Path
 from string import Template
 
+from .review import report_id
+
 LABELS = {"exact": "Exact text", "near": "Near text", "id": "Shared ID", "group": "Shared group"}
 ACTIONS = {
-    "exact": "Compare labels and trace the source. Keep duplicate records in one split.",
-    "near": "Compare the full wording. Check for templates and small edits that change the label.",
+    "exact": "Check the source and labels before deciding if the duplicate belongs in evaluation.",
+    "near": "Compare the full wording. Even a high Dice score can hide a change in meaning.",
     "id": "Trace both records to the source. Check whether an ID was reused or a record revised.",
     "group": "Check the intended unit of generalization. Split by group for unseen-group evaluation.",
 }
@@ -57,36 +60,6 @@ def terminal(report: dict) -> str:
     return "\n".join(lines)
 
 
-def _quote(hit: dict) -> str:
-    if "excerpt" not in hit:
-        return ""
-    text = hit["excerpt"].replace("\x00", "\ufffd")
-    return f'<blockquote dir="auto">{escape(text) or "(blank text)"}</blockquote>'
-
-
-def _finding(item: dict) -> str:
-    tags, bodies = [], []
-    for key, hit in item["matches"].items():
-        tags.append(f'<span class="tag {key}">{LABELS[key]}</span>')
-        count = hit["count"]
-        score = ""
-        if key == "near":
-            score = f' · Dice {hit["score"]:.4f} · {hit["shared_trigrams"]:,} shared trigrams'
-        bodies.append(
-            f'<section><b>{LABELS[key]} · Train #{hit["train_row"]:,}</b>{score}'
-            f'<small>{count:,} matching training {"row" if count == 1 else "rows"}</small>'
-            f'{_quote(hit)}<p>{ACTIONS[key]}</p></section>'
-        )
-    keys = " ".join(item["matches"])
-    row = item["eval_row"]
-    return (
-        f'<details class="finding" data-checks="{keys}" data-row="{row}">'
-        f'<summary><strong>Eval #{row:,}</strong><span>{"".join(tags)}</span>'
-        f'<span class="expand" aria-hidden="true">+</span></summary>'
-        f'<div class="evidence">{_quote(item)}{"".join(bodies)}</div></details>'
-    )
-
-
 def html_report(report: dict) -> str:
     template = Template(Path(__file__).with_name("report.html").read_text(encoding="utf-8"))
     summary = report["summary"]
@@ -111,11 +84,20 @@ def html_report(report: dict) -> str:
     warnings = _coverage(report)
     if summary["omitted"]:
         warnings.append(f'{summary["omitted"]:,} additional flagged rows omitted by the detail limit. '
-                        'Rerun with --limit 0 for every flagged row.')
+                        'They cannot be reviewed here. Rerun with --limit 0 to include them.')
     if settings["include_examples"]:
         warnings.append("These excerpts may contain sensitive data. Review before sharing.")
     return template.substitute(
-        version=report["splitlens_version"],
+        version=escape(report["splitlens_version"]),
+        report_id=report_id(report),
+        count=flagged,
+        near_hidden="" if "near" in settings["checks"] else "hidden",
+        # The inert template contains JSON as HTML text, never script source.
+        # Escaping ampersands also preserves entity-like strings verbatim.
+        payload=escape(json.dumps(
+            {"rows": report["findings"], "labels": LABELS, "actions": ACTIONS},
+            ensure_ascii=False, separators=(",", ":"), allow_nan=False,
+        ), quote=False),
         privacy="Excerpts included" if settings["include_examples"] else "Row numbers only",
         train=f'{report["train"]["rows"]:,}',
         distinct=f'{summary["distinct_train_texts"]:,}',
@@ -123,7 +105,6 @@ def html_report(report: dict) -> str:
         rate_width=f"{flagged / total:.6%}", clear=f"{total - flagged:,}",
         bars="".join(bars), filters="".join(filters), near=near,
         warnings="".join(f'<p class="notice">{warning}</p>' for warning in warnings),
-        rows="".join(map(_finding, report["findings"])),
         empty="No rows match these filters." if flagged else "No overlaps detected with these settings.",
-        unicode=settings["unicode_version"],
+        unicode=escape(settings["unicode_version"]),
     )
