@@ -27,7 +27,9 @@ def _threshold(value: str) -> Fraction:
 
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="splitlens", description="Audit train/eval overlap locally in UTF-8 CSV or JSONL."
+        prog="splitlens", description="Audit train/eval overlap locally in UTF-8 CSV or JSONL.",
+        epilog="Build splits with splitlens partition --help or check a release with "
+               "splitlens verify --help."
     )
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     parser.add_argument("--train", required=True, type=Path, help="training input")
@@ -98,6 +100,10 @@ def _write(path: Path, content: str | Iterable[str]) -> None:
 
 
 def main(argv=None) -> int:
+    argv = sys.argv[1:] if argv is None else argv
+    if argv and argv[0] in ("partition", "verify"):
+        from .partition_cli import run
+        return run(argv[0], argv[1:])
     args = _parser().parse_args(argv)
     try:
         options = Options(

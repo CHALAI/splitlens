@@ -1,0 +1,25 @@
+id,account,text,label
+R01,alder,Send these crates to the southern freight terminal tomorrow.,reroute
+R02,alder,Can you transport lithium batteries on the overnight service?,hazmat
+R02,birch,Are loose lithium cells acceptable on a regional air shipment?,hazmat
+R04,cedar,Are loose lithium cells acceptable on an international air shipment?,hazmat
+R05,cedar,The parcel has not moved since the last depot scan.,tracking
+R06,elm,THE PARCEL HAS NOT MOVED SINCE THE LAST DEPOT SCAN.,tracking
+R07,elm,Please issue a separate receipt for the additional weight fee.,invoice
+R08,fir,Please issue a separate receipt for the additional delivery fee.,invoice
+R09,granite,Which stop was the last recorded checkpoint for the return?,tracking
+R10,granite,We need an itemized breakdown of the failed delivery charge.,invoice
+R11,heather,Deliver this package to the new apartment on the next block.,reroute
+R12,ivy,Deliver this package to the old apartment on the next block.,reroute
+R13,juniper,The tracking page shows a collection time in the future.,tracking
+R13,kelp,The parcel status appears to be a day ahead of local time.,tracking
+R15,larch,A second fuel surcharge appeared on the credit card statement.,invoice
+R16,maple,A second fuel surcharge appeared on the credit card statement.,invoice
+R17,nectar,Leave the cartons at the front desk in building nine.,reroute
+R18,opal,Replace our tax reference on the May statement.,invoice
+R19,pine,Could I follow the driver's progress without an account?,tracking
+R20,quartz,Is a depot pickup possible instead of home delivery?,reroute
+R21,reed,There is no link to download last week's receipt.,invoice
+R22,sage,My delivery confirmation lists the wrong city.,tracking
+R23,thistle,Change the handoff point to the east gate after lunch.,reroute
+R24,umber,What currency will appear on our monthly bill?,invoice

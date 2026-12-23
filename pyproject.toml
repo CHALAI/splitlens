@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "splitlens"
-version = "0.2.0"
-description = "Inspect train and evaluation text splits for cross-split overlap, offline."
+version = "0.3.0"
+description = "Build and audit training and evaluation text splits offline."
 readme = "README.md"
 license = {text = "MIT"}
 requires-python = ">=3.10"
@@ -19,4 +19,4 @@ splitlens = "splitlens.cli:main"
 packages = ["splitlens"]
 
 [tool.setuptools.package-data]
-splitlens = ["report.html"]
+splitlens = ["report.html", "partition.html"]
