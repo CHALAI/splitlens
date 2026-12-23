@@ -1,0 +1,13 @@
+id,account,text,intent
+req-100,oak-32,Can I download an invoice for just one workspace?,billing
+req-101,reef-07,Please resend the café equipment receipt.,billing
+req-102,oak-32,My usage chart is blank even after refreshing the browser.,analytics
+req-103,fox-23,How do I remove a former teammate from the shared calendar?,access
+req-104,bay-18,The weekly digest arrives on Sunday instead of Monday.,notifications
+req-105,ash-09,I need to change the time zone of all scheduled reports.,analytics
+req-106,elm-19,Why does the mobile app keep asking me to verify my email?,access
+req-107,elm-19,Can I pause alerts while I am on vacation?,notifications
+req-108,fir-94,How do I restore a folder I accidentally deleted yesterday?,storage
+req-109,dew-12,Which file formats are accepted for bulk imports?,storage
+req-110,sky-41,Please resend the café equipment receipt.,billing
+req-111,lake-08,My card was declined after the trial ended.,billing

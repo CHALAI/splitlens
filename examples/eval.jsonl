@@ -1,0 +1,10 @@
+{"id":"req-200","account":"spruce-40","text":"How can I export only the failed delivery attempts?","intent":"analytics"}
+{"id":"req-201","account":"mint-53","text":"PLEASE resend the cafe\u0301 equipment    receipt.","intent":"billing"}
+{"id":"req-202","account":"rose-78","text":"How do I remove a former teammate from our shared calendar?","intent":"access"}
+{"id":"req-203","account":"reed-20","text":"Can you merge file revisions from two devices?","intent":"storage"}
+{"id":"req-204","account":"elm-19","text":"My team needs an itemized statement before renewal.","intent":"billing"}
+{"id":"req-105","account":"ash-09","text":"Is scheduling based on the recipient's local time?","intent":"analytics"}
+{"id":"req-206","account":"birch-27","text":"Where is the search history stored?","intent":"storage"}
+{"id":"req-207","account":"cedar-17","text":"The weekly digest arrives on Saturday instead of Monday.","intent":"notifications"}
+{"id":"req-208","account":"ivy-59","text":"Do guests get a notification if I move the meeting?","intent":"notifications"}
+{"id":"req-209","account":"tree-36","text":"Does changing my password sign me out everywhere?","intent":"access"}
