@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "splitlens"
+version = "0.1.0"
+description = "Inspect train and evaluation text splits for cross-split overlap, offline."
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+dependencies = []
+keywords = ["dataset", "leakage", "machine-learning", "evaluation"]
+
+[project.scripts]
+splitlens = "splitlens.cli:main"
+
+[tool.setuptools]
+packages = ["splitlens"]
+
+[tool.setuptools.package-data]
+splitlens = ["report.html"]

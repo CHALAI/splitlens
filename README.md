@@ -1,0 +1,110 @@
+# SplitLens
+
+Audit text datasets for overlap between training and evaluation splits. A high validation score is hard to interpret if a revised ticket, duplicate passage or another record from the same customer made it into both sets. SplitLens points reviewers to the relevant rows and explains why they matched.
+
+[Download the example HTML report](https://github.com/CHALAI/splitlens/releases/latest/download/splitlens.html) · [Get the Python wheel](https://github.com/CHALAI/splitlens/releases/latest)
+
+![Reviewing overlap by type in the sample audit](docs/preview.png)
+
+- **Four independent checks** cover normalized text equality, light edits, shared example IDs and shared groups.
+- **Local by default.** No API keys, downloads, network requests, telemetry or third-party runtime packages. Reports omit text, paths and key values unless you opt in to text excerpts.
+- **Three ways to review** include terminal output, structured JSON and a searchable, self-contained HTML report.
+- **Deterministic matching** uses an inverted index and verifies every candidate against the requested character trigram threshold.
+
+## Run a first audit
+
+Use Python 3.10 or newer. From the project root, run the included synthetic support-ticket example.
+
+```sh
+python3 -m splitlens \
+  --train examples/train.csv --eval examples/eval.jsonl \
+  --text text --id id --group account \
+  --html reports/audit.html --json reports/audit.json
+```
+
+```text
+SplitLens   12 train  /  10 eval
+5 of 10 eval rows flagged (50.0%)
+
+  Exact text            1    10.0%
+  Near text             2    20.0%
+  Shared ID             1    10.0%
+  Shared group          2    20.0%
+
+Each row counts once overall. Checks can overlap.
+  eval #2  exact -> train #2
+  eval #3  near -> train #4
+  eval #5  group -> train #7
+```
+
+Open `reports/audit.html` in a browser. Choose **Shared ID** and expand **Eval #6**. The same ID and account occur in train row 6, even though the wording changed considerably. This single evaluation row contributes to two check totals and one overall flag.
+
+For a walkthrough with safe example excerpts, a second threshold and an example release gate, see the [review tutorial](docs/tutorial.md).
+
+## Install the command
+
+Running from a source checkout requires only Python. To put the `splitlens` command on your path, install the local project into a virtual environment.
+
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install .
+splitlens --help
+```
+
+Building a wheel can require downloading build tools. On an offline machine, use `python3 -m splitlens` directly from this directory.
+
+## Bring your data
+
+Use UTF-8 `.csv` files with a header or `.jsonl` files with one object per line. Formats may differ between splits. Choose the same field names on each side. Additional fields, including labels, are ignored.
+
+```json
+{"key":"s-127","customer":"team-42","message":"Can a guest reschedule my weekly report?"}
+```
+
+```sh
+python3 -m splitlens --train training.jsonl --eval validation.csv \
+  --text message --id key --group customer --fail-on exact
+```
+
+| Option | Behavior |
+| --- | --- |
+| `--train FILE`, `--eval FILE` | Required. Train is indexed, evaluation is read one record at a time. |
+| `--text FIELD` | Text column, default `text`. |
+| `--id FIELD`, `--group FIELD` | Enable independent cross-split checks on a record ID or a grouping key such as author, document or customer. |
+| `--threshold D` | Inclusive near-match Dice cutoff. Default `0.75`. Accepts decimals greater than zero through one, up to six decimal places. |
+| `--min-chars N` | Both normalized strings need at least this many code points for near matching. Default `12`, minimum `3`. |
+| `--exact-only` | Skip near matching. Any selected ID and group checks still run. |
+| `--json FILE`, `--html FILE` | Write either or both formats. Create missing parent directories and replace existing regular report files. |
+| `--limit N` | Keep the first N flagged evaluation rows for drill-down. Default `250`. Use `0` for every finding. Counts and gates always cover the entire split. |
+| `--include-examples` | Include up to 160 characters of original text per displayed row in report files. Keys stay hidden. |
+| `--fail-on CHECK` | Choose `none` (default), `any`, `exact`, `near`, `id` or `group`. The selected check must be enabled. |
+
+**Exit codes** are `0` for a completed run with no gate violation, `1` when a requested gate fires after report generation, and `2` for invalid options or input/output errors. A successful run with the default gate may have findings.
+
+### Input quality and privacy
+
+- Row numbers are one-based logical records. CSV headers and empty lines do not count. Quoted CSV fields can span multiple lines.
+- Text must be a string or JSON null. IDs and groups also accept JSON integers. Keys are trimmed and compared case-sensitively. Integer `7` matches `"7"`, while `"007"` stays distinct.
+- Null, empty and whitespace-only values skip the affected check. A blank message can still trigger an ID alert. Check coverage warnings and the JSON counters before interpreting a zero.
+- Missing selected fields, malformed records, duplicate column names or JSON keys, invalid types and empty splits stop the run. CSV input uses the Python interpreter's field-size limit.
+- Reports use row numbers and counts. Someone with access to the source files can link them back to real records. Excerpts may contain names, identifiers and other sensitive text. The HTML contains its own styles and scripts. Keep reports inside your data access boundary.
+
+## Interpret the findings
+
+**Exact** means equality after Unicode NFKC, case folding and whitespace collapse. Punctuation stays. **Near** compares sets of consecutive three-character sequences in different normalized strings. A row can have an exact copy in training and a near match in a different training row. ID and group checks operate independently.
+
+Treat flags as a review queue. A shared customer may be appropriate when forecasting repeat usage and problematic when evaluating new-customer performance. A date or one negation can change the answer despite a very high score. Lexical matching can miss paraphrases, translations, long documents containing short excerpts and semantic leakage through features.
+
+On the [included synthetic benchmark](benchmark/README.md), exact matching found 12 of 36 labeled duplicates. Adding near matching at 0.75 found 24 and also flagged 12 meaning-changing edits. Use a labeled sample from your own task to choose a review threshold.
+
+The training index lives in memory. Repetitive templates can force comparisons across almost every pair. For large corpora, start with `--exact-only`, then profile near matching on a representative subset. See [method, complexity and JSON reference](docs/method.md) for the prefix filtering guarantee and resource tradeoffs.
+
+## Verify locally
+
+```sh
+python3 -m unittest discover -v
+python3 -m benchmark.run
+```
+
+Tests exercise the real CLI, report privacy, exit codes, parser errors and agreement between the index and an exhaustive reference calculation. The benchmark uses fixed labeled cases, no downloads and no sampling.
