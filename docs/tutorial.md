@@ -16,7 +16,7 @@ Open the HTML file locally. The first panel shows the union of flagged evaluatio
 
 ## 2. Inspect each kind of overlap
 
-Select a check in the menu or type the evaluation row number. Expand its evidence. The count beside a training example includes all matching training records for that check.
+Select a check in the menu or type the evaluation row number. Choose the record to see its evidence. The count beside a training example includes all matching training records for that check.
 
 | Eval | Train representative | Evidence | Decision to investigate |
 | --- | --- | --- | --- |
@@ -26,7 +26,7 @@ Select a check in the menu or type the evaluation row number. Expand its evidenc
 | 6 | 6 | ID and account both recur. The text moved from changing a time zone to asking whose time applies. | Check whether a ticket revision crossed the split boundary. |
 | 8 | 5 | Sunday became Saturday. The score is also about 0.91. | Decide whether schedule details matter for this prediction task. A high score cannot resolve that question. |
 
-Only the first match per check is shown, except that near matching picks the best score. Inspect the original files when multiple training rows match. SplitLens never edits or deletes records.
+By default each check shows its first match, except that near matching picks the highest score. Use `--top-k 5` to [compare several near matches](review.md#compare-several-training-candidates). Inspect the original files when multiple training rows match. SplitLens never edits or deletes records.
 
 ## 3. Check threshold sensitivity
 

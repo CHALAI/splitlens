@@ -49,9 +49,15 @@ ceil(ra) ≤ b ≤ floor(a/r)
 
 Order all trigrams by increasing document frequency across distinct eligible training texts, breaking ties lexicographically. Unknown evaluation trigrams sort last. Every set of size n has a prefix of length n − ceil(rn) + 1 in this order. At most ceil(rn) − 1 elements lie outside the prefix. For a qualifying pair, its first shared trigram must occur within both prefixes, since each side contains at least ceil(rn) shared elements.
 
-The index stores postings for training prefixes. Each posting list is ordered by set size, allowing binary search for the admissible size interval. Evaluation prefixes retrieve candidate documents. Unknown trigrams count toward set size but cannot produce postings. Each retrieved training text is scored once per evaluation row, using the complete intersection. There is no sampling or cap on candidate retrieval.
+The index stores postings for training prefixes. Each posting list is ordered by set size, allowing binary search for the admissible size interval. Evaluation prefixes retrieve candidate documents. Unknown trigrams count toward set size but cannot produce postings. A conservative bound can reject candidates before the full intersection. Each survivor is scored at most once per evaluation row. There is no sampling or cap on candidate retrieval.
 
 This argument covers the selected **set similarity** and length policy. It provides no guarantee about detecting semantic duplicates. The [test suite](../tests/test_audit.py) compares retrieval against exhaustive scoring across several thresholds, repeated trigrams, non-Latin characters and unseen evaluation trigrams.
+
+### Skipping impossible intersections
+
+The [implementation](../splitlens/near.py) sets one of 1,024 bits for every known trigram using its rank modulo 1,024. If two bitsets disagree at a position, some trigram must occur on one side only. Collisions can conceal differences. They cannot create a bit disagreement for equal sets.
+
+Let m be the number of differing bits plus the number of distinct query trigrams absent from the training vocabulary. The absent trigrams contributed no bits and cannot match. Thus m is a lower bound on the size of the symmetric difference, which equals a + b − 2k. Discard a candidate only when q × m > (q − p) × (a + b). Equality remains eligible. Every remaining pair is scored by the original exact intersection. The [paired timing probe](../experiments/pruning.py) checks full hit sequences, including multiplicities and score inputs, with and without the bound.
 
 ### Resource use and failure modes
 
@@ -63,11 +69,11 @@ This argument covers the selected **set similarity** and length policy. It provi
 
 ## JSON schema version 1
 
-The top level contains `schema_version`, `splitlens_version`, `settings`, `train`, `eval`, `summary` and `findings`. No timestamps or random identifiers are added.
+The top level contains `schema_version`, `input_id`, `splitlens_version`, `settings`, `train`, `eval`, `summary` and `findings`. No timestamps or random identifiers are added.
 
 | Section | Meaning |
 | --- | --- |
-| `settings` | Enabled check names in processing order, decimal `threshold`, `min_chars`, `include_examples`, `limit` and `unicode_version`. The threshold and minimum length are configuration values even in exact-only mode. |
+| `settings` | Enabled check names in processing order, decimal `threshold`, `min_chars`, `include_examples`, `limit`, `top_k` and `unicode_version`. The threshold and minimum length are configuration values even in exact-only mode. |
 | `train` and `eval` | Logical `rows`, `empty_text`, nonempty `short_text` below the near cutoff, `empty_id` and `empty_group`. Disabled key checks leave their counters at zero. |
 | `summary.flagged` | Number of distinct evaluation rows flagged. |
 | `summary.by_check` | Full evaluation-row count for each enabled check. |
@@ -86,6 +92,7 @@ Example from the bundled fixture, without excerpts.
       "train_row": 4,
       "count": 1,
       "score": 0.912281,
+      "cues": [],
       "shared_trigrams": 52,
       "size_sum": 114
     }
@@ -95,4 +102,15 @@ Example from the bundled fixture, without excerpts.
 
 Each match reports `count` across all qualifying training records, including duplicate records. The representative `train_row` is the earliest match for exact text, ID and group checks. Near matches use the highest unrounded Dice score, with the earliest training row breaking ties. The evidence contains the representative score rounded to six decimal places and the exact numerator inputs. Recover the unrounded score as twice `shared_trigrams` divided by `size_sum`.
 
-When enabled, an `excerpt` appears on the evaluation finding and each representative match. It preserves the original case, compacts whitespace, and truncates to 160 code points including a trailing ellipsis when needed. Row numbers can still reveal information to people who have access to the source files.
+With `--top-k N` above 1, `near.representative_count` gives the number of copies of the top text. The `near.alternatives` list holds up to N − 1 additional distinct near texts in score order. Each alternative has its own `train_row`, `count` (copies of that text), `score`, `shared_trigrams`, `size_sum` and `cues`. The primary `near.count` still counts every qualifying training row, even when the representative list is truncated. Exact matches are separate. The index visits all eligible candidates, retaining at most N hits per query in a heap before computing cues. The saved depth does not change which evaluation rows are flagged.
+
+When enabled, an `excerpt` appears on the evaluation finding and each representative match, including alternatives. It preserves the original case, compacts whitespace, and truncates to 160 code points including a trailing ellipsis when needed. Row numbers can still reveal information to people who have access to the source files.
+
+
+## Review cues and compatibility
+
+A near match carries a list of optional cues for the representative pair. The `reordered` cue requires two shared tokens, each unique in both texts, to appear in opposite order. The `numbers` cue compares multisets of written numbers and can fire for formatting changes. The `negation` cue counts a small English word list and negative contractions. The comparison uses normalized full strings. Cues can miss a switch of two repeated words, a date spelled out in prose or a change in another language. They help prioritize human review and leave the match threshold unchanged.
+
+The report's `input_id` is an aggregate SHA-256 digest of the ordered records, including the train/evaluation boundary and only the inspected values. The review binds to the entire serialized report. A changed unflagged record can therefore invalidate a review. This catches accidental mix-ups. Keep the data, review and report private where necessary.
+
+The summary's `pruned_by_signature` counts candidates rejected by the bound. `near_comparisons` counts the full intersections that remain. The optional decision manifest retains the row numbers and checks of every flagged record in memory until writing. Its output includes one entry per evaluation row, including unflagged and omitted rows.

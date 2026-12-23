@@ -1,15 +1,22 @@
 # SplitLens
 
-Audit text datasets for overlap between training and evaluation splits. A high validation score is hard to interpret if a revised ticket, duplicate passage or another record from the same customer made it into both sets. SplitLens points reviewers to the relevant rows and explains why they matched.
+**The carrier paid the customer. The customer paid the carrier.** Two records can share every character trigram and still reverse who paid whom. SplitLens finds overlapping training and evaluation records, highlights edits that warrant a second look and lets you save a decision per evaluation row.
 
-[Download the example HTML report](https://github.com/CHALAI/splitlens/releases/latest/download/splitlens.html) · [Get the Python wheel](https://github.com/CHALAI/splitlens/releases/latest)
+[Download the offline review demo](https://github.com/CHALAI/splitlens/releases/latest/download/splitlens.html) · [Get the Python wheel](https://github.com/CHALAI/splitlens/releases/latest) · [PAWS-Wiki experiment](experiments/README.md)
 
-![Reviewing overlap by type in the sample audit](docs/preview.png)
+![Reviewing the direction of a payment in SplitLens](docs/preview.png)
 
-- **Four independent checks** cover normalized text equality, light edits, shared example IDs and shared groups.
-- **Local by default.** No API keys, downloads, network requests, telemetry or third-party runtime packages. Reports omit text, paths and key values unless you opt in to text excerpts.
-- **Three ways to review** include terminal output, structured JSON and a searchable, self-contained HTML report.
-- **Deterministic matching** uses an inverted index and verifies every candidate against the requested character trigram threshold.
+## Try a review in one minute
+
+Open the downloaded HTML. It compares [12 fictional dispatch requests with 15 training records](examples/dispatch/). Look at **Eval #9**. Its similarity is 1.000, yet swapping two nouns changes the payment direction. Choose candidate **3** in **Near match** to see a lower-scoring sentence that preserves who paid whom. Press **3** to mark it unsure, add a note and choose **Save review**. Reload the page, choose **Load review** and check that the decision survived. Try the negation in #2 and the weight change in #3.
+
+The tool checks normalized text, character trigrams, optional IDs and optional group keys. Its local Python CLI has no runtime dependencies beyond the standard library. Reports omit text, paths and key values unless you opt in to text excerpts. An audit never edits your data.
+
+## Why ask a human?
+
+On [8,000 difficult sentence pairs](experiments/README.md), 4,454 pairs with different meanings met our default overlap threshold. This benchmark deliberately favors high lexical overlap. It shows what can go wrong when similarity is treated as proof of duplication. A changed number, a negation or reordered shared words move a near match up the review queue. They never trigger automatic deletion.
+
+In a separate retrieval test, we inserted the paired sentences into the reference set. The first result contained the designated text for **566 of 3,536** positive queries. The first five results contained it for **3,454**. When several texts share a template, try `--top-k 5` and check the alternatives. [See the ranking experiment and its limits](experiments/README.md#can-a-reviewer-find-the-intended-text).
 
 ## Run a first audit
 
@@ -37,7 +44,7 @@ Each row counts once overall. Checks can overlap.
   eval #5  group -> train #7
 ```
 
-Open `reports/audit.html` in a browser. Choose **Shared ID** and expand **Eval #6**. The same ID and account occur in train row 6, even though the wording changed considerably. This single evaluation row contributes to two check totals and one overall flag.
+Open `reports/audit.html` in a browser. Choose **Shared ID** and select **Eval #6**. The same ID and account occur in train row 6, even though the wording changed considerably. This single evaluation row contributes to two check totals and one overall flag.
 
 For a walkthrough with safe example excerpts, a second threshold and an example release gate, see the [review tutorial](docs/tutorial.md).
 
@@ -74,6 +81,9 @@ python3 -m splitlens --train training.jsonl --eval validation.csv \
 | `--id FIELD`, `--group FIELD` | Enable independent cross-split checks on a record ID or a grouping key such as author, document or customer. |
 | `--threshold D` | Inclusive near-match Dice cutoff. Default `0.75`. Accepts decimals greater than zero through one, up to six decimal places. |
 | `--min-chars N` | Both normalized strings need at least this many code points for near matching. Default `12`, minimum `3`. |
+| `--top-k N` | Save up to N distinct near matches per detailed row, ranked by unrounded Dice. Default 1, maximum 25. Exact copies stay separate. |
+| `--review FILE` | Load judgments from this report. Requires `--manifest`. |
+| `--manifest FILE` | Export one JSONL status per evaluation row, in input order. |
 | `--exact-only` | Skip near matching. Any selected ID and group checks still run. |
 | `--json FILE`, `--html FILE` | Write either or both formats. Create missing parent directories and replace existing regular report files. |
 | `--limit N` | Keep the first N flagged evaluation rows for drill-down. Default `250`. Use `0` for every finding. Counts and gates always cover the entire split. |
@@ -89,6 +99,25 @@ python3 -m splitlens --train training.jsonl --eval validation.csv \
 - Null, empty and whitespace-only values skip the affected check. A blank message can still trigger an ID alert. Check coverage warnings and the JSON counters before interpreting a zero.
 - Missing selected fields, malformed records, duplicate column names or JSON keys, invalid types and empty splits stop the run. CSV input uses the Python interpreter's field-size limit.
 - Reports use row numbers and counts. Someone with access to the source files can link them back to real records. Excerpts may contain names, identifiers and other sensitive text. The HTML contains its own styles and scripts. Keep reports inside your data access boundary.
+
+## Turn judgments into a row manifest
+
+Generate your own copy of the dispatch report to ensure a matching tool and Unicode version. Downloaded release demos can have a different Python version.
+
+```sh
+python3 -m splitlens --train examples/dispatch/train.csv --eval examples/dispatch/eval.jsonl \
+  --id id --group account --top-k 5 --include-examples --html reports/dispatch.html
+```
+
+Review the HTML, choose **Save review** and save the decisions as `reports/decisions.json`. Reuse the same inputs and options.
+
+```sh
+python3 -m splitlens --train examples/dispatch/train.csv --eval examples/dispatch/eval.jsonl \
+  --id id --group account --top-k 5 --include-examples \
+  --review reports/decisions.json --manifest reports/rows.jsonl
+```
+
+Each line corresponds to one evaluation record. Only `keep`, `exclude` and `unsure` come from a reviewer. The other statuses are `pending`, `omitted` and `unflagged`. An omitted row passed the report detail limit. Rebuild with `--limit 0` from the start for complete review. The manifest omits excerpts and notes. See the [review guide](docs/review.md) for filters, keyboard controls and how to resume.
 
 ## Interpret the findings
 
