@@ -1,0 +1,57 @@
+{
+  "python": "3.11.15",
+  "machine": "x86_64",
+  "train_distinct": 4796,
+  "queries": 1000,
+  "matches": 1626,
+  "runs": {
+    "prefix": [
+      {
+        "seconds": 4.6941,
+        "intersections": 1404568,
+        "pruned": 0
+      },
+      {
+        "seconds": 4.7092,
+        "intersections": 1404568,
+        "pruned": 0
+      },
+      {
+        "seconds": 4.6951,
+        "intersections": 1404568,
+        "pruned": 0
+      },
+      {
+        "seconds": 4.7102,
+        "intersections": 1404568,
+        "pruned": 0
+      }
+    ],
+    "bounded": [
+      {
+        "seconds": 1.2366,
+        "intersections": 1689,
+        "pruned": 1402879
+      },
+      {
+        "seconds": 1.1814,
+        "intersections": 1689,
+        "pruned": 1402879
+      },
+      {
+        "seconds": 1.2362,
+        "intersections": 1689,
+        "pruned": 1402879
+      },
+      {
+        "seconds": 1.2233,
+        "intersections": 1689,
+        "pruned": 1402879
+      }
+    ]
+  },
+  "medians": {
+    "prefix": 4.70215,
+    "bounded": 1.2297500000000001
+  }
+}

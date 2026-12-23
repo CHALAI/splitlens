@@ -1,0 +1,198 @@
+{
+  "model": "sentence-transformers/all-MiniLM-L6-v2",
+  "revision": "c9745ed1d9f207416be6d2e6f8de32d1f16199bf",
+  "data": "161ece9501cf0a11f3e48bd356eaa82de46d6a09",
+  "torch": "2.6.0+cu124",
+  "transformers": "4.53.3",
+  "device": "NVIDIA RTX A5000",
+  "thresholds": {
+    "dice_dev": 0.901,
+    "cosine_dev": 0.985
+  },
+  "validation": {
+    "positives": 3539,
+    "pairs": 8000,
+    "metrics": {
+      "all": {
+        "tp": 3539,
+        "tn": 0,
+        "fp": 4461,
+        "fn": 0,
+        "recall": 1.0,
+        "specificity": 0.0,
+        "precision": 0.442375,
+        "balanced_accuracy": 0.5
+      },
+      "dice_075": {
+        "tp": 3536,
+        "tn": 16,
+        "fp": 4445,
+        "fn": 3,
+        "recall": 0.9991523029104267,
+        "specificity": 0.003586639766868415,
+        "precision": 0.4430522490915925,
+        "balanced_accuracy": 0.5013694713386475
+      },
+      "dice_dev": {
+        "tp": 2346,
+        "tn": 2220,
+        "fp": 2241,
+        "fn": 1193,
+        "recall": 0.6628991240463408,
+        "specificity": 0.4976462676529926,
+        "precision": 0.5114453891432309,
+        "balanced_accuracy": 0.5802726958496667
+      },
+      "cosine_dev": {
+        "tp": 1882,
+        "tn": 2942,
+        "fp": 1519,
+        "fn": 1657,
+        "recall": 0.5317886408589997,
+        "specificity": 0.6594933871329298,
+        "precision": 0.5533666568656278,
+        "balanced_accuracy": 0.5956410139959647
+      },
+      "dice_075_without_cues": {
+        "tp": 1556,
+        "tn": 4344,
+        "fp": 117,
+        "fn": 1983,
+        "recall": 0.43967222379203164,
+        "specificity": 0.9737726967047747,
+        "precision": 0.9300657501494322,
+        "balanced_accuracy": 0.7067224602484032
+      }
+    },
+    "flagged_slices": {
+      "reordered": {
+        "count": 6288,
+        "non_paraphrases": 4326
+      },
+      "numbers": {
+        "count": 135,
+        "non_paraphrases": 89
+      },
+      "negation": {
+        "count": 5,
+        "non_paraphrases": 3
+      },
+      "any": {
+        "count": 6308,
+        "non_paraphrases": 4328
+      },
+      "none": {
+        "count": 1673,
+        "non_paraphrases": 117
+      }
+    }
+  },
+  "test": {
+    "positives": 3536,
+    "pairs": 8000,
+    "metrics": {
+      "all": {
+        "tp": 3536,
+        "tn": 0,
+        "fp": 4464,
+        "fn": 0,
+        "recall": 1.0,
+        "specificity": 0.0,
+        "precision": 0.442,
+        "balanced_accuracy": 0.5
+      },
+      "dice_075": {
+        "tp": 3534,
+        "tn": 10,
+        "fp": 4454,
+        "fn": 2,
+        "recall": 0.9994343891402715,
+        "specificity": 0.002240143369175627,
+        "precision": 0.44241362043064597,
+        "balanced_accuracy": 0.5008372662547236
+      },
+      "dice_dev": {
+        "tp": 2237,
+        "tn": 2138,
+        "fp": 2326,
+        "fn": 1299,
+        "recall": 0.6326357466063348,
+        "specificity": 0.4789426523297491,
+        "precision": 0.49024764409379795,
+        "balanced_accuracy": 0.555789199468042
+      },
+      "cosine_dev": {
+        "tp": 1909,
+        "tn": 2865,
+        "fp": 1599,
+        "fn": 1627,
+        "recall": 0.5398755656108597,
+        "specificity": 0.6418010752688172,
+        "precision": 0.5441847206385405,
+        "balanced_accuracy": 0.5908383204398384
+      },
+      "dice_075_without_cues": {
+        "tp": 1513,
+        "tn": 4311,
+        "fp": 153,
+        "fn": 2023,
+        "recall": 0.42788461538461536,
+        "specificity": 0.9657258064516129,
+        "precision": 0.9081632653061225,
+        "balanced_accuracy": 0.6968052109181141
+      }
+    },
+    "flagged_slices": {
+      "reordered": {
+        "count": 6314,
+        "non_paraphrases": 4301
+      },
+      "numbers": {
+        "count": 56,
+        "non_paraphrases": 31
+      },
+      "negation": {
+        "count": 8,
+        "non_paraphrases": 6
+      },
+      "any": {
+        "count": 6322,
+        "non_paraphrases": 4301
+      },
+      "none": {
+        "count": 1666,
+        "non_paraphrases": 153
+      }
+    }
+  },
+  "uncertainty": {
+    "components": 1616,
+    "valid_draws": 2000,
+    "balanced_accuracy": {
+      "all": [
+        0.5,
+        0.5
+      ],
+      "dice_075": [
+        0.5001830712037716,
+        0.5017081597290488
+      ],
+      "dice_dev": [
+        0.5457689401002404,
+        0.5661170318405099
+      ],
+      "cosine_dev": [
+        0.578890332861718,
+        0.6034127477044503
+      ],
+      "dice_075_without_cues": [
+        0.6852893414572879,
+        0.7085517339331362
+      ]
+    },
+    "paired_cosine_minus_dice": [
+      0.021470441687889894,
+      0.04920346211423071
+    ]
+  }
+}

@@ -33,6 +33,8 @@ def experiment(train, test, folder):
         run["flagged_positive_queries"] = len(positives.intersection(indexed))
         if key == "with_mates":
             found = {k: 0 for k in (1, 3, 5, 10, 25)}
+            strata = {label: dict(queries=0, hits=dict(found))
+                      for label in ("target_is_exact", "other_exact", "no_exact")}
             for i in positives:
                 matches = indexed.get(i, {})
                 choices = []
@@ -43,8 +45,14 @@ def experiment(train, test, folder):
                     choices.extend([near, *near["alternatives"]])
                 target = normalize(test[i-1]["sentence1"])
                 ranked = [normalize(refs[h["train_row"]-1]["sentence1"]) for h in choices]
+                label = ("no_exact" if "exact" not in matches else
+                         "target_is_exact" if target == ranked[0] else "other_exact")
+                strata[label]["queries"] += 1
                 for depth in found:
-                    found[depth] += target in ranked[:depth]
+                    recovered = target in ranked[:depth]
+                    found[depth] += recovered
+                    strata[label]["hits"][depth] += recovered
+            run["exact_strata"] = strata
             run["top_returns_designated_positive_text"] = found[1]
             run["designated_in_top_k"] = found
         result[key] = run

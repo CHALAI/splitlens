@@ -6,3 +6,7 @@ build/
 dist/
 reports/
 .pytest_cache/
+.cache-paws/
+*.parquet
+.env
+.env.*

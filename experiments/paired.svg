@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 910 486" role="img">
+<title>PAWS-Wiki test results for paired classification and candidate retrieval</title>
+<rect width="910" height="486" fill="#f6f9fa" rx="14"/>
+<g font-family="system-ui, sans-serif">
+<text x="28" y="39" font-size="23" fill="#102e39" font-weight="700" text-anchor="start">Can similarity stand in for meaning?</text>
+<text x="28" y="68" font-size="16" fill="#475d67" font-weight="400" text-anchor="start">Paired classification   /   8,000 test pairs</text>
+<text x="28" y="139" font-size="16" fill="#102e39" font-weight="500" text-anchor="start">Dice ≥ 0.75</text>
+<text x="230" y="105" font-size="16" fill="#415ba3" font-weight="650" text-anchor="start">Precision</text>
+<rect x="230" y="127" width="225.00" height="12" rx="4" fill="#e2e9eb"/>
+<rect x="230" y="127" width="99.54" height="12" rx="4" fill="#415ba3"/>
+<text x="529" y="139" font-size="16" fill="#102e39" font-weight="650" text-anchor="end">44.2%</text>
+<text x="567" y="105" font-size="16" fill="#05756a" font-weight="650" text-anchor="start">Recall</text>
+<rect x="567" y="127" width="225.00" height="12" rx="4" fill="#e2e9eb"/>
+<rect x="567" y="127" width="224.87" height="12" rx="4" fill="#05756a"/>
+<text x="866" y="139" font-size="16" fill="#102e39" font-weight="650" text-anchor="end">99.9%</text>
+<text x="28" y="180" font-size="16" fill="#102e39" font-weight="500" text-anchor="start">Tuned Dice</text>
+<rect x="230" y="168" width="225.00" height="12" rx="4" fill="#e2e9eb"/>
+<rect x="230" y="168" width="110.31" height="12" rx="4" fill="#415ba3"/>
+<text x="529" y="180" font-size="16" fill="#102e39" font-weight="650" text-anchor="end">49.0%</text>
+<rect x="567" y="168" width="225.00" height="12" rx="4" fill="#e2e9eb"/>
+<rect x="567" y="168" width="142.34" height="12" rx="4" fill="#05756a"/>
+<text x="866" y="180" font-size="16" fill="#102e39" font-weight="650" text-anchor="end">63.3%</text>
+<text x="28" y="221" font-size="16" fill="#102e39" font-weight="500" text-anchor="start">Tuned MiniLM</text>
+<rect x="230" y="209" width="225.00" height="12" rx="4" fill="#e2e9eb"/>
+<rect x="230" y="209" width="122.44" height="12" rx="4" fill="#415ba3"/>
+<text x="529" y="221" font-size="16" fill="#102e39" font-weight="650" text-anchor="end">54.4%</text>
+<rect x="567" y="209" width="225.00" height="12" rx="4" fill="#e2e9eb"/>
+<rect x="567" y="209" width="121.47" height="12" rx="4" fill="#05756a"/>
+<text x="866" y="221" font-size="16" fill="#102e39" font-weight="650" text-anchor="end">54.0%</text>
+<text x="28" y="262" font-size="16" fill="#102e39" font-weight="500" text-anchor="start">Dice ≥ 0.75, no cue</text>
+<rect x="230" y="250" width="225.00" height="12" rx="4" fill="#e2e9eb"/>
+<rect x="230" y="250" width="204.34" height="12" rx="4" fill="#415ba3"/>
+<text x="529" y="262" font-size="16" fill="#102e39" font-weight="650" text-anchor="end">90.8%</text>
+<rect x="567" y="250" width="225.00" height="12" rx="4" fill="#e2e9eb"/>
+<rect x="567" y="250" width="96.27" height="12" rx="4" fill="#05756a"/>
+<text x="866" y="262" font-size="16" fill="#102e39" font-weight="650" text-anchor="end">42.8%</text>
+<path d="M28 292H882" stroke="#cbdbdc"/>
+<text x="28" y="331" font-size="23" fill="#102e39" font-weight="700" text-anchor="start">How often is the designated text in view?</text>
+<text x="28" y="360" font-size="16" fill="#475d67" font-weight="400" text-anchor="start">Retrieval   /   3,536 positive queries with their paired texts added to the index</text>
+<text x="103" y="406" font-size="16" fill="#475d67" font-weight="400" text-anchor="middle">Top 1</text>
+<text x="103" y="448" font-size="27" fill="#00695e" font-weight="700" text-anchor="middle">16.01%</text>
+<text x="279" y="406" font-size="16" fill="#475d67" font-weight="400" text-anchor="middle">Top 3</text>
+<text x="279" y="448" font-size="27" fill="#00695e" font-weight="700" text-anchor="middle">75.51%</text>
+<text x="455" y="406" font-size="16" fill="#475d67" font-weight="400" text-anchor="middle">Top 5</text>
+<text x="455" y="448" font-size="27" fill="#00695e" font-weight="700" text-anchor="middle">97.68%</text>
+<text x="631" y="406" font-size="16" fill="#475d67" font-weight="400" text-anchor="middle">Top 10</text>
+<text x="631" y="448" font-size="27" fill="#00695e" font-weight="700" text-anchor="middle">99.89%</text>
+<text x="807" y="406" font-size="16" fill="#475d67" font-weight="400" text-anchor="middle">Top 25</text>
+<text x="807" y="448" font-size="27" fill="#00695e" font-weight="700" text-anchor="middle">99.94%</text>
+</g>
+</svg>

@@ -1,0 +1,31 @@
+{
+  "data_revision": "161ece9501cf0a11f3e48bd356eaa82de46d6a09",
+  "positive_queries": 3536,
+  "background": {
+    "training_rows": 49401,
+    "eval_rows": 8000,
+    "flagged": 255,
+    "by_check": {
+      "exact": 0,
+      "near": 255
+    },
+    "omitted": 0,
+    "near_comparisons": 72855407,
+    "distinct_train_texts": 30669,
+    "flagged_positive_queries": 109
+  },
+  "with_mates": {
+    "training_rows": 57401,
+    "eval_rows": 8000,
+    "flagged": 8000,
+    "by_check": {
+      "exact": 5386,
+      "near": 7997
+    },
+    "omitted": 0,
+    "near_comparisons": 83246466,
+    "distinct_train_texts": 35616,
+    "flagged_positive_queries": 3536,
+    "top_returns_designated_positive_text": 566
+  }
+}
