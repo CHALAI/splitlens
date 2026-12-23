@@ -1,11 +1,8 @@
-.DS_Store
-.env*
-node_modules/
-.qa/
-.scratch/
 __pycache__/
-*.pyc
+*.py[cod]
 .venv/
+*.egg-info/
 build/
 dist/
-*.egg-info/
+reports/
+.pytest_cache/

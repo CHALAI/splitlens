@@ -25,13 +25,15 @@ def _excerpt(text: str) -> str:
 @dataclass(frozen=True, slots=True)
 class Options:
     fields: Fields = Fields()
-    threshold: Fraction = Fraction(3, 4)
+    threshold: Fraction | float = Fraction(3, 4)
     min_chars: int = 12
     exact_only: bool = False
     include_examples: bool = False
     limit: int = 250
 
     def __post_init__(self):
+        if isinstance(self.threshold, float):
+            object.__setattr__(self, "threshold", Fraction(str(self.threshold)))
         if not 0 < self.threshold <= 1:
             raise ValueError("Threshold must be greater than 0 and at most 1.")
         if self.min_chars < 3 or self.limit < 0:
