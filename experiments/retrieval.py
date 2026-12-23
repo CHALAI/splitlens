@@ -26,20 +26,27 @@ def experiment(train, test, folder):
     result = {}
     for key, refs in (("background", train), ("with_mates", train + test)):
         save(left, (row["sentence1"] for row in refs))
-        report = audit(left, right, Options(limit=0))
+        report = audit(left, right, Options(limit=0, top_k=25))
         summary = report["summary"]
         run = dict(training_rows=len(refs), eval_rows=len(test), **summary)
         indexed = {f["eval_row"]: f["matches"] for f in report["findings"]}
         run["flagged_positive_queries"] = len(positives.intersection(indexed))
         if key == "with_mates":
-            found = 0
+            found = {k: 0 for k in (1, 3, 5, 10, 25)}
             for i in positives:
                 matches = indexed.get(i, {})
-                top = matches.get("exact") or matches.get("near")
-                if top:
-                    target = normalize(test[i-1]["sentence1"])
-                    found += normalize(refs[top["train_row"]-1]["sentence1"]) == target
-            run["top_returns_designated_positive_text"] = found
+                choices = []
+                if "exact" in matches:
+                    choices.append(matches["exact"])
+                if "near" in matches:
+                    near = matches["near"]
+                    choices.extend([near, *near["alternatives"]])
+                target = normalize(test[i-1]["sentence1"])
+                ranked = [normalize(refs[h["train_row"]-1]["sentence1"]) for h in choices]
+                for depth in found:
+                    found[depth] += target in ranked[:depth]
+            run["top_returns_designated_positive_text"] = found[1]
+            run["designated_in_top_k"] = found
         result[key] = run
     return {"positive_queries": len(positives), **result}
 

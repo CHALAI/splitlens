@@ -24,3 +24,13 @@ class Verification(unittest.TestCase):
             data = experiment(train, test, Path(work))
         self.assertEqual(data["with_mates"]["flagged_positive_queries"], 1)
         self.assertEqual(data["with_mates"]["top_returns_designated_positive_text"], 0)
+
+    def test_exact_competitor_goes_first_even_when_positive_text_is_near(self):
+        query = "the carrier paid the customer in advance for the entire shipment."
+        mate = query.replace("entire", "whole")
+        train = [dict(sentence1=query), dict(sentence1=query.upper())]
+        test = [dict(sentence1=mate, sentence2=query, label=1)]
+        with TemporaryDirectory() as work:
+            data = experiment(train, test, Path(work))
+        self.assertEqual(data["with_mates"]["designated_in_top_k"],
+                         {1: 0, 3: 1, 5: 1, 10: 1, 25: 1})

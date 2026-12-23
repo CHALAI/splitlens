@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import heapq
 import json
 import unicodedata
 from dataclasses import dataclass
@@ -33,12 +34,17 @@ class Options:
     exact_only: bool = False
     include_examples: bool = False
     limit: int = 250
+    top_k: int = 1
 
     def __post_init__(self):
         if isinstance(self.threshold, float):
             object.__setattr__(self, "threshold", Fraction(str(self.threshold)))
         if not 0 < self.threshold <= 1:
             raise ValueError("Threshold must be greater than 0 and at most 1.")
+        if type(self.top_k) is not int or not 1 <= self.top_k <= 25:
+            raise ValueError("Choose a near-match depth from 1 to 25.")
+        if self.exact_only and self.top_k != 1:
+            raise ValueError("--top-k requires near matching.")
         if self.min_chars < 3 or self.limit < 0:
             raise ValueError("Minimum length must be at least 3 and limit cannot be negative.")
 
@@ -65,26 +71,33 @@ def _keys(row: Record, stats: dict, options: Options) -> dict[str, str]:
     return keys
 
 
-def _best_near(index: NearIndex, text: str) -> dict | None:
-    best = None
+def _best_near(index: NearIndex, text: str, top_k: int = 1) -> dict | None:
+    # Hold only the requested representatives even in dense template clusters.
+    # Use exact fractions so a rounded display tie cannot reorder candidates.
+    best = []
     total = 0
     for hit in index.find(text):
         total += hit.count
-        if best is not None:
-            difference = hit.overlap * best.size_sum - best.overlap * hit.size_sum
-            if difference < 0 or (difference == 0 and hit.first > best.first):
-                continue
-        best = hit
-    if best is None:
+        key = (Fraction(hit.overlap, hit.size_sum), -hit.first, hit)
+        if len(best) < top_k:
+            heapq.heappush(best, key)
+        elif key > best[0]:
+            heapq.heapreplace(best, key)
+    if not best:
         return None
-    return dict(
-        train_row=best.first,
-        cues=cues(best.text, text),
-        count=total,
-        score=round(2 * best.overlap / best.size_sum, 6),
-        shared_trigrams=best.overlap,
-        size_sum=best.size_sum,
-    )
+    ordered = []
+    for _, _, match in sorted(best, reverse=True):
+        ordered.append(dict(
+            train_row=match.first, cues=cues(match.text, text), count=match.count,
+            score=round(2 * match.overlap / match.size_sum, 6),
+            shared_trigrams=match.overlap, size_sum=match.size_sum,
+        ))
+    primary = ordered[0]
+    if top_k > 1:
+        primary["representative_count"] = primary["count"]
+        primary["alternatives"] = ordered[1:]
+    primary["count"] = total
+    return primary
 
 
 def audit(train: Path, evaluation: Path, options: Options = Options(), *,
@@ -130,7 +143,7 @@ def audit(train: Path, evaluation: Path, options: Options = Options(), *,
         for check in checks:
             if check == "near":
                 if index is not None and len(keys["exact"]) >= options.min_chars:
-                    hit = _best_near(index, keys["exact"])
+                    hit = _best_near(index, keys["exact"], options.top_k)
                     if hit:
                         matches[check] = hit
             elif keys[check] in lookup[check]:
@@ -149,6 +162,8 @@ def audit(train: Path, evaluation: Path, options: Options = Options(), *,
                 finding["excerpt"] = _excerpt(row.text)
                 for match in matches.values():
                     match["excerpt"] = excerpts[match["train_row"]]
+                    for candidate in match.get("alternatives", []):
+                        candidate["excerpt"] = excerpts[candidate["train_row"]]
             findings.append(finding)
 
     return {
@@ -161,6 +176,7 @@ def audit(train: Path, evaluation: Path, options: Options = Options(), *,
             "min_chars": options.min_chars,
             "include_examples": options.include_examples,
             "limit": options.limit,
+            "top_k": options.top_k,
             "unicode_version": unicodedata.unidata_version,
         },
         "train": train_stats,

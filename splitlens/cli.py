@@ -43,6 +43,8 @@ def _parser() -> argparse.ArgumentParser:
                         help="skip near matching, keeping requested ID and group checks")
     parser.add_argument("--limit", type=int, default=250,
                         help="first N flagged rows in reports, 0 for all (default: 250)")
+    parser.add_argument("--top-k", type=int, default=1,
+                        help="distinct near matches to show per row, 1 to 25 (default: 1)")
     parser.add_argument("--include-examples", action="store_true",
                         help="include sensitive 160-character text excerpts in reports")
     parser.add_argument("--json", type=Path, help="write JSON report to file")
@@ -100,7 +102,7 @@ def main(argv=None) -> int:
     try:
         options = Options(
             Fields(args.text, args.id, args.group), args.threshold, args.min_chars,
-            args.exact_only, args.include_examples, args.limit,
+            args.exact_only, args.include_examples, args.limit, args.top_k,
         )
         if ((args.fail_on == "near" and args.exact_only)
                 or (args.fail_on == "id" and not args.id)

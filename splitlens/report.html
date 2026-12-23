@@ -80,6 +80,8 @@ progress::-webkit-progress-bar{background:var(--line)}progress::-webkit-progress
 #inspect{padding:21px 24px 23px;min-width:0;scroll-margin:12px}
 .tabs{gap:8px}
 .tabs button[aria-pressed=true]{background:var(--tint);color:var(--color);border-color:var(--color)}
+#chooser{margin-top:12px;gap:8px}
+#candidate{max-width:100%;font-size:13px;padding:7px 10px;border-color:#b3a0d7;background:#faf8ff}
 #context{margin:12px 0 14px;color:var(--muted);font-size:13px}
 .compare{gap:12px}
 .box{background:#f6f8fa;border:1px solid #e2e9ed;padding:14px 16px;border-radius:10px;min-width:0}
@@ -188,7 +190,12 @@ $warnings
     </div>
     <section id="inspect" aria-labelledby="current">
       <div class="line"><h3 id="current" aria-live="polite"></h3><div class="tabs" id="tabs" role="group" aria-label="Evidence by check"></div></div>
-      <p id="context"></p>
+      <div id="chooser" class="items" hidden>
+        <label for="candidate" class="hint">Near match</label>
+        <select id="candidate" aria-describedby="scope"></select>
+        <small id="scope">One decision covers all matches for this evaluation row.</small>
+      </div>
+      <p id="context" aria-live="polite"></p>
       <div class="compare" id="compare"></div>
       <div class="items" id="labels"></div><p class="hint" id="guidance"></p>
       <div id="verdict">
@@ -216,8 +223,8 @@ $warnings
 <p><b>Scope.</b> Review flags against the intended split policy. Overlap alone does not establish leakage. Unflagged rows can still contain paraphrases or related examples.</p>
 <p><b>Text.</b> Exact matching applies NFKC, case folding and whitespace collapse. Punctuation stays. $near Only different normalized strings can be near matches.</p>
 <p><b>Keys.</b> Enabled ID and group checks use trimmed, case-sensitive values. Blank values are ignored independently for each check.</p>
-<p><b>Evidence.</b> Record numbers start at 1 after the CSV header, skipping blank lines. Each check shows its first matching training row, or its highest scoring near match with ties broken by row number. Counts include duplicates. Excerpts, when enabled, show up to 160 characters.</p>
-<p><b>Change cues.</b> A transposed name, revised amount or missing negation can reverse a label. Compare full records before deciding. Cues apply only to the representative near match. Highlighting compares visible wording and can reflect punctuation, capitalization or truncation.</p>
+<p><b>Evidence.</b> Record numbers start at 1 after the CSV header, skipping blank lines. Each check starts with the first matching training row, or the highest scoring near match with ties broken by row number. The Near match menu appears when multiple distinct candidates were saved. Counts cover all qualifying training rows, including duplicates and hits beyond the candidate limit. Excerpts, when enabled, show up to 160 characters.</p>
+<p><b>Change cues.</b> A transposed name, revised amount or missing negation can reverse a label. Compare full records before deciding. The comparison shows cues on the selected candidate. Filters and queue badges always use the highest scoring near match. Highlighting compares visible wording and can reflect punctuation, capitalization or truncation.</p>
 <p><b>Decisions.</b> Keep a row if the overlap is acceptable under your policy. Choose Exclude if it invalidates that row, or Unsure if it needs another review. One decision covers all matches on an evaluation row. Save a JSON review to resume here later. It includes your notes and row numbers.</p>
 </section>
 <footer class="line"><span>SplitLens $version · Unicode $unicode · Offline report</span><a href="#overview">Back to overview ↑</a></footer>
@@ -291,9 +298,12 @@ function contrast(left, right) {
   return [highlight(a,sharedA), highlight(b,sharedB)];
 }
 
+// Remember the evidence in view while a decision or filter updates the queue.
+// Only the row-level decision and note belong in the exported review.
+const ranks = new Map();
 function showCheck(row, key) {
   activeCheck = key;
-  const match = row.matches[key];
+  const primary = row.matches[key];
   const tabs = get('tabs');
   tabs.replaceChildren();
   for (const check of Object.keys(row.matches)) {
@@ -305,9 +315,35 @@ function showCheck(row, key) {
     };
     tabs.append(tab);
   }
-  const count = match.count.toLocaleString('en-US');
-  const matchSummary = match.count === 1 ? '1 matching training row' :
+  const candidates = [primary, ...(primary.alternatives || [])];
+  const selector = get('candidate');
+  get('chooser').hidden = candidates.length < 2;
+  selector.replaceChildren();
+  if (candidates.length > 1) {
+    candidates.forEach((hit,index) => {
+      const label = (index+1) + ' of ' + candidates.length + ' · Train #' + hit.train_row +
+        ' · Dice ' + hit.score.toFixed(4);
+      selector.append(new Option(label,index));
+    });
+    selector.selectedIndex = ranks.get(row.eval_row) || 0;
+    selector.onchange = () => {
+      ranks.set(row.eval_row,selector.selectedIndex);
+      compareCandidate(row,key,candidates[selector.selectedIndex]);
+    };
+  }
+  compareCandidate(row,key,candidates[selector.selectedIndex] || primary);
+}
+
+function compareCandidate(row,key,match) {
+  const primary = row.matches[key];
+  const count = primary.count.toLocaleString('en-US');
+  let matchSummary = primary.count === 1 ? '1 matching training row' :
     count + ' matching training rows · showing ' + (key === 'near' ? 'best score' : 'first match');
+  if (primary.alternatives?.length) {
+    matchSummary = count + ' matching training rows in total';
+    const copies = match === primary ? primary.representative_count : match.count;
+    if (copies > 1) matchSummary += ' · ' + copies.toLocaleString('en-US') + ' share this candidate text';
+  }
   get('context').textContent = (key === 'near' ? 'Dice ' + match.score.toFixed(4) +
     ' · ' + match.shared_trigrams + ' shared trigrams · ' : '') + matchSummary;
   const boxes = get('compare');

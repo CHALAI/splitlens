@@ -81,6 +81,25 @@ class ReviewTests(unittest.TestCase):
         self.assertIn("total_flagged:2", html)
         self.assertIn("Rerun with --limit 0", html)
 
+    def test_all_saved_candidates_reach_the_picker_without_excerpt_leaks(self):
+        left = ["Please send the parcel from Oslo to Seattle on Tuesday.",
+                "Please send the parcel from Seattle to Paris on Tuesday."]
+        right = ["Please send the parcel from Seattle to Oslo on Tuesday."]
+        for include in (False, True):
+            with self.subTest(include_examples=include):
+                report = self.compare(left * 2, right, threshold=0.7, top_k=2, include_examples=include)
+                html = html_report(report)
+                near = embedded_queue(html)[0]["matches"]["near"]
+                self.assertEqual(near["count"], 4)
+                self.assertEqual(near["representative_count"], 2)
+                self.assertEqual(len(near["alternatives"]), 1)
+                self.assertEqual(near["alternatives"][0]["count"], 2)
+                self.assertNotEqual(near["cues"], near["alternatives"][0]["cues"])
+                self.assertEqual("Paris" in html, include)
+                self.assertEqual("excerpt" in near["alternatives"][0], include)
+                self.assertIn(report_id(report), html)
+                self.assertIn('id="candidate"', html)
+
     def test_empty_and_exact_only(self):
         report = self.compare(["text"], ["other"], exact_only=True)
         html = html_report(report)
