@@ -4,9 +4,30 @@
 
 [Open the split demo](https://github.com/CHALAI/splitlens/releases/download/v0.3.0/partition.html) · [Review existing files](https://github.com/CHALAI/splitlens/releases/download/v0.3.0/splitlens.html) · [Get the wheel](https://github.com/CHALAI/splitlens/releases/latest) · [SMS study](experiments/sms/) · [PAWS-Wiki study](experiments/README.md)
 
-![Inspecting a chain of links and class coverage in a SplitLens holdout](docs/partition.png)
+## Will your evaluation predict future performance?
+
+[Try a chronological split](https://github.com/CHALAI/splitlens/releases/download/v0.4.0/temporal.html) · [Inspect shared text](https://github.com/CHALAI/splitlens/releases/download/v0.4.0/bridges.html) · [News study](experiments/news/)
+
+When dates matter, **hold the future fixed**. In this dispatch example, removing six earlier tickets connected to later ones leaves all nine evaluation tickets in place. It also removes every hazardous-materials example from training. The report shows which rows were lost and how they were connected.
+
+![A timeline, evidence path and training coverage in a temporal review](docs/temporal.png)
+
+```sh
+python3 -m splitlens temporal --input examples/temporal/dispatch.csv \
+  --time date --cutoff 2025-06-16 --gap-days 2 --id id --group account \
+  --label label --purge --out reports/future
+python3 -m splitlens verify --input examples/temporal/dispatch.csv --out reports/future
+```
+
+Open `reports/future/report.html`. Run again without `--purge` in a new directory for a chronological baseline. Purging uses future connections to select earlier rows. Keep both runs private, as their CSVs contain source records.
+
+[Choose a cutoff](docs/temporal.md) · [Read the report](docs/temporal-review.md) · [Test shared titles and templates](docs/bridges.md)
+
+On [21 weeks of news](experiments/news/), **6.5%** of future rows shared a story ID or exact normalized headline with earlier articles. Following chains of those links raised the share to **56.0%**. Review the bridges before excluding an entire component.
 
 ## Build a test set from one file
+
+![Inspecting a chain of links and class coverage in a SplitLens holdout](docs/partition.png)
 
 Run these commands in a source checkout. Pick a new output directory and keep it private. The split files contain your original rows.
 
