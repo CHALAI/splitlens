@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>SplitLens · Temporal split review</title>
+<style>
+:root{--ink:#13313b;--muted:#506873;--border:#d5e2e4;--cloud:#f2f7f8;--accent:#096953;--amber:#8b4811;--blue:#28649e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cloud);color:var(--ink);font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+h1,h2,h3,p,figure,ul{margin:0}
+h1,h2,h3,.brand{letter-spacing:-.03em;line-height:1.25;font-weight:700}
+h1{font-size:clamp(24px,3vw,31px)}h2{font-size:20px}h3{font-size:18px}
+header{background:white;border-bottom:1px solid var(--border)}
+main,nav{width:min(1160px,93%);margin:auto}
+nav,.line,.brand,.tools,.pager,.filters,.legend,.measure,.exposure{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+nav{min-height:62px;gap:20px;font-size:14px}.brand{font-size:22px;margin-right:auto}
+a{color:inherit;text-decoration:none}a:hover{text-decoration:underline}
+main{padding:24px 0 34px}.line,.tools,.legend,.measure{justify-content:space-between}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid #4189e5;outline-offset:2px}
+button,select,input{background:white;color:var(--ink);border:1px solid #b7cdd1;border-radius:8px;font:inherit;font-size:14px;padding:8px 9px;min-width:0}
+button,summary,select{cursor:pointer}button{font-weight:600}
+button:disabled{opacity:.43;cursor:default}
+button:enabled:hover,select:hover{background:#ecf8f4;border-color:#74ac9c}
+button.minor{background:transparent;color:var(--accent);border-color:transparent}
+small,.note,footer,.pager,summary{font-size:13px;color:var(--muted)}
+summary{font-weight:650;color:var(--accent)}
+.badge{font-size:13px;font-weight:650;border-radius:20px;padding:5px 11px}
+.ok{color:var(--accent);background:#d7f4e9}
+.warn,aside{color:#754109;background:#fff0d4}
+.grid{display:grid;grid-template-columns:1.45fr 1fr;gap:16px;margin:16px 0;align-items:start}
+.grid.top{align-items:stretch}
+section{border:1px solid var(--border);border-radius:16px;background:white;min-width:0;padding:20px 23px;scroll-margin-top:12px}
+.kicker{font-size:11px;text-transform:uppercase;letter-spacing:1.2px;font-weight:690}
+#boundary{background:#102f3b;color:white;border-color:#102f3b}
+#boundary .kicker{color:#9fe5d3}#boundary small{color:#c6dbdf}
+#boundary h2{font-size:clamp(21px,2.6vw,28px);margin:5px 0 2px}
+.rule{border:1px solid #41626d;padding:5px 11px;border-radius:7px;font-weight:600}
+.legend{margin:17px 0 9px}
+.legend span{color:#cbdfe4;font-size:13px;display:flex;align-items:center;gap:6px}
+.legend b{color:white;font-size:21px;font-weight:650}
+.train{--color:#8fc3ff;--bg:#e4f1ff;--fg:#215b8f}
+.purged{--color:#ffba71;--bg:#ffead4;--fg:#894500}
+.gap{--color:#bacace;--bg:#e5eced;--fg:#435963}
+.eval{--color:#71dfbb;--bg:#d2f6e9;--fg:#08604b}
+.legend span:before{content:"";height:9px;width:9px;border-radius:2px;background:var(--color)}
+.track{display:flex;overflow:hidden;border-radius:5px;height:14px;margin-bottom:16px}
+.track i{background-color:var(--color)}
+.track .gap{background-image:repeating-linear-gradient(120deg,transparent 0 3px,#607d87 3px 5px)}
+#boundary p{display:flex;flex-wrap:wrap;gap:2px 18px;font-size:14px;color:#d7e7ea;overflow-wrap:anywhere}#boundary p b{color:white}
+.exposure{margin:13px 0 8px;align-items:baseline;gap:7px}
+.exposure strong{font-size:34px;line-height:1;letter-spacing:-.04em}
+.exposure span{font-size:16px;color:var(--muted)}
+#overlap .line{border-top:1px solid var(--border);padding-top:12px;margin-top:15px}
+#overlap p b{font-size:16px}.dot{color:#93a9b0;padding:0 5px}
+aside{border-left:4px solid #ca8420;border-radius:6px;font-size:14px;display:flex;gap:26px;padding:10px 16px}
+aside strong{flex:none}aside ul{padding-left:16px}
+.tools{margin:14px 0 10px}
+.filters{flex:1;gap:7px}.filters input{width:125px}.filters select{max-width:100%}
+.pager{gap:8px}.pager button{padding:6px 11px}
+#decision{margin-top:15px}
+#reason{margin:6px 0 13px}
+#trace{container-type:inline-size;border-radius:12px;border:1px solid #dce6e8;background:#f5f9fa;padding:12px 15px}
+#path{display:flex;align-items:center;justify-content:center;margin:14px 0 6px}
+.point{flex:1 1 auto;min-width:0;max-width:106px;text-align:center;overflow-wrap:anywhere}
+.point b,.point small{display:block}
+.point b{border-radius:8px;background:var(--bg);color:var(--fg);padding:6px 5px}
+.point small{font-size:12px;margin-top:4px}
+.link{flex:1 0 88px;max-width:125px;position:relative;background:#9db4ba;height:2px;margin-top:-22px}
+.link span{position:absolute;top:6px;left:50%;transform:translateX(-50%);white-space:nowrap;color:#365560;font-size:12px;text-align:center;line-height:1.35}
+.link i{font-style:normal;display:block;font-size:11px}
+#pathPager{margin-top:12px}
+#match{margin-top:10px}
+#empty{padding:16px;background:var(--cloud);border-radius:10px}
+details{margin-top:14px}details p{margin-top:6px}
+#shift .measure{margin:15px 0 10px}
+.measure strong{letter-spacing:-.03em;font-size:20px}
+.measure span{color:var(--muted);font-size:14px}
+table{border-collapse:collapse;width:100%;font-size:14px;text-align:right}
+th,td{padding:8px 4px;border-bottom:1px solid var(--border);font-weight:500}
+thead th{font-size:12px;color:var(--muted);font-weight:600}
+tr>*:first-child{text-align:left;padding-left:0}tr>*:last-child{padding-right:0}
+td i{display:block;height:4px;background:var(--cloud);margin:4px 0;border-radius:4px;overflow:hidden}
+td i span{display:block;background:#abc1c9;height:100%}
+td:nth-child(3) i span{background:#4d8bcd}
+td:nth-child(4) i span{background:#169677}
+td.missing{color:var(--amber);font-weight:700}
+th button{font-size:14px;padding:4px 6px;color:var(--accent);border:1px solid #bfd9d2}
+#labels .note,#labelPager,#noLabels{margin-top:11px}
+#checks{margin-top:12px}
+footer{text-align:center;margin:24px auto 0;max-width:86ch}
+@media(max-width:1050px){
+.grid{grid-template-columns:1.25fr 1fr}section{padding:17px}
+.legend span{gap:4px}.legend b{font-size:18px}
+}
+@media(max-width:890px){
+.grid,.grid.top{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+main{padding-top:16px}nav{min-height:55px;font-size:13px;gap:12px}.brand{gap:7px;font-size:19px}.brand svg{width:28px}
+.grid{gap:12px;margin:12px 0}section{padding:15px}
+.legend{display:grid;grid-template-columns:1fr 1fr;margin:13px 0 9px;gap:4px}
+.legend span{gap:6px}.exposure strong{font-size:29px}
+aside{display:block;padding:10px 12px}
+.rules{gap:3px}.rule{padding:3px 7px}
+.filters{display:grid;grid-template-columns:1fr 1fr;width:100%;flex-basis:100%}
+.filters input,.filters button,.filters select{width:100%}
+th,td{font-size:13px;padding:7px 2px}
+#trace{padding:12px}
+}
+@container(max-width:535px){
+#path{flex-direction:column;align-items:start;margin:13px 0 0}
+.point{display:flex;max-width:100%;align-items:center;gap:9px}
+.point small{margin:0;font-size:13px}.point b{min-width:68px}
+.link{flex:none;height:30px;width:2px;margin:0 0 0 33px}
+.link span{top:5px;left:14px;transform:none}.link i{display:inline;margin-left:5px}
+}
+@media(max-width:365px){
+nav{gap:7px}.brand{font-size:17px}section{padding:12px}
+th,td,thead th,th button{font-size:12px}th button{padding:4px}
+}
+@media print{header,.tools,.pager{display:none}body{background:white}section{break-inside:avoid;print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<header><nav>
+<a class="brand" href="#overview"><svg width="32" height="32" viewBox="0 0 36 36" aria-hidden="true">
+<rect width="36" height="36" rx="10" fill="#122d38"/><circle cx="14" cy="18" r="8" fill="none" stroke="#80e3c2" stroke-width="3"/><circle cx="22" cy="18" r="8" fill="none" stroke="#fff" stroke-width="3"/>
+</svg>SplitLens</a>
+<a href="#inspector">Trace rows</a><a href="#shift">Distribution</a>
+</nav></header>
+<main id="overview">
+<div class="line"><h1>Temporal split review</h1><span class="badge $tone">$status</span></div>
+<div class="grid top">
+<section id="boundary" aria-labelledby="boundaryTitle">
+<div class="line rules"><div class="kicker">Evaluation starts · UTC</div><small class="rule">Purge $purge</small></div>
+<h2 id="boundaryTitle">$cutoff</h2>
+<div class="legend"><span class="train"><b>$train</b> Train</span><span class="purged"><b>$purged</b> Purged</span><span class="gap"><b>$gap</b> Gap</span><span class="eval"><b>$eval</b> Evaluation</span></div>
+<div class="track" aria-hidden="true">$bar</div>
+<p><span><b>$train_before</b> eligible before <b>$train_before_date UTC</b></span><span>Gap of <b>$gap_days</b></span></p>
+<small>$rows source rows in total</small>
+</section>
+<section id="overlap" aria-labelledby="overlapTitle">
+<h2 id="overlapTitle">Evaluation exposure</h2>
+<div class="exposure"><strong>$exposed_eval <span>of</span> $eval</strong> <span>linked to eligible rows</span></div>
+<p><b>$direct</b> direct <span class="dot">+</span> <b>$indirect</b> indirect only</p>
+<p class="note">$risk</p>
+<div class="line"><strong>Direct matches in final split</strong><b>$final / $eval</b></div>
+</section>
+</div>
+$warnings
+<noscript>Enable JavaScript to trace source rows and compare label shares.</noscript>
+<div class="grid">
+<section id="inspector" aria-labelledby="inspectTitle">
+<div class="line"><h2 id="inspectTitle">Trace a source row</h2>
+<div class="pager"><button id="prev" aria-label="Previous row">←</button><span id="position"></span><button id="next" aria-label="Next row">→</button></div></div>
+<div class="tools"><div class="filters">
+<select id="scope" aria-label="Filter rows by outcome"></select>
+<select id="class" aria-label="Filter rows by label" $labels_hidden><option value="">All labels</option></select>
+<input id="find" type="search" aria-label="Find any source row number" inputmode="numeric" placeholder="Source row #">
+<button class="minor" id="reset">Reset</button>
+</div></div>
+<p class="note" id="empty" role="status" hidden>No matching row. Check the source number or reset the filters.</p>
+<div id="decision" aria-live="polite" hidden>
+<h3 id="selected"></h3>
+<p id="reason"></p>
+<figure id="trace">
+<figcaption class="note" id="caption"></figcaption>
+<div id="path"></div>
+<div id="pathPager" class="pager" hidden><button id="pathPrev">Previous</button><span id="pathRange"></span><button id="pathNext">Next</button></div>
+</figure>
+<p id="match" class="note"></p>
+</div>
+<details $rules_open><summary>Matching rules and direct counts</summary>
+<p class="note">$near Direct counts use evaluation rows. One row can match on several checks.</p>
+<table id="checks"><thead><tr><th>Check</th><th>Before purge</th><th>Final</th></tr></thead><tbody>$checks</tbody></table>
+<p class="note">The path follows saved links. A shorter path may exist. Gap rows can connect both sides even though neither split includes them.</p>
+</details>
+</section>
+<section id="shift" aria-labelledby="shiftTitle">
+<div class="line"><h2 id="shiftTitle">Label shift</h2>
+<label class="note" $labels_hidden><input id="counts" type="checkbox"> Show counts</label></div>
+<p id="noLabels" class="note" $no_labels>Run with <code>--label</code> to compare class shares before and after the cutoff.</p>
+<div id="labels" $labels_hidden>
+<div class="measure"><span>Total variation</span><strong>$tv_before → $tv</strong></div>
+<table aria-label="Class shares for eligible training, final training and evaluation"><thead><tr><th>Label</th><th>Eligible</th><th>Train</th><th>Eval</th><th>Δ pp</th></tr></thead><tbody id="shares"></tbody></table>
+<div id="labelPager" class="pager" hidden><button id="labelPrev">Previous</button><span id="labelRange"></span><button id="labelNext">Next</button></div>
+<p class="note">Eligible includes all training candidates. Δ is eval minus final train in percentage points. Choose a label to trace its rows.</p>
+<details><summary>How to read total variation</summary><p class="note">Half the sum of absolute differences in label shares, from 0% for identical distributions to 100% for disjoint labels. The first value uses all eligible rows, the second only final training rows. The evaluation set stays fixed. Bars always show shares.</p></details>
+</div>
+</section>
+</div>
+<footer>SplitLens $version · Offline report. Source row numbers start at 1. Dates, label codes and connections may identify records. Keep this report private.</footer>
+</main>
+<template id="data">$payload</template>
+<script>
+"use strict";
+const el = id => document.getElementById(id);
+const {rows,links,labels,checks} = JSON.parse(el("data").content.textContent);
+const create = (tag, text, style) => {
+  const node = document.createElement(tag);
+  if (text != null) node.textContent = text;
+  if (style) node.className = style;
+  return node;
+};
+const names = {train:"Train", purged:"Purged", gap:"Gap", eval:"Evaluation"};
+const records = new Map();
+for (const [id,group,label,side,exposed,matches] of rows) {
+  records.set(id,{id,group,label,side,exposed,matches,neighbors:[]});
+}
+for (const [a,b,rule,score] of links) {
+  records.get(a).neighbors.push({to:b,rule,score});
+  records.get(b).neighbors.push({to:a,rule,score});
+}
+const all = Array.from(records.values()).sort((a,b) => a.id-b.id);
+const eligible = r => r.side === "train" || r.side === "purged";
+const evaluation = r => r.side === "eval";
+const filters = {
+  all:["All rows", () => true],
+  purged:["Purged", r => r.side === "purged"],
+  gap:["Gap", r => r.side === "gap"],
+  train:["Training", r => r.side === "train"],
+  risk:["Linked eligible", r => eligible(r) && r.exposed],
+  eval:["Evaluation", evaluation],
+  direct:["Eval · direct", r => evaluation(r) && r.matches.length],
+  indirect:["Eval · indirect only", r => evaluation(r) && r.exposed && !r.matches.length]
+};
+const scope = el("scope"), label = el("class"), find = el("find");
+for (const [key,[title,test]] of Object.entries(filters)) {
+  const count = all.filter(test).length;
+  if (count) scope.add(new Option(title+" ("+count+")",key));
+}
+for (const [code] of labels) label.add(new Option(code,code));
+const initial = all.some(r => r.side === "purged") ? "purged" :
+                all.some(r => r.exposed) ? "risk" : all.some(r => r.side === "gap") ? "gap" : "all";
+
+// Walk only the saved forest. Direct witnesses may include other edges.
+function trail(start, target) {
+  const parents = new Map([[start.id,null]]), queue = [start];
+  for (let i=0; i<queue.length; i++) {
+    const row = queue[i];
+    if (target(row)) {
+      const path = [];
+      for (let r=row; r;) {
+        const prev = parents.get(r.id);
+        path.push({r,edge:prev && prev.edge});
+        r = prev && prev.row;
+      }
+      return path.reverse();
+    }
+    for (const edge of row.neighbors) {
+      if (parents.has(edge.to)) continue;
+      parents.set(edge.to,{row,edge});
+      queue.push(records.get(edge.to));
+    }
+  }
+  return [];
+}
+let shown, cursor, path, offset;
+function drawPath() {
+  const end = Math.min(path.length, offset+4);
+  const track = el("path");
+  track.replaceChildren();
+  for (let i=offset; i<end; i++) {
+    const {r,edge} = path[i];
+    if (i>offset) {
+      const link = create("div",null,"link");
+      const title = create("span",checks[edge.rule]);
+      if (edge.score != null) title.append(create("i",edge.score.toFixed(3)));
+      link.append(title);
+      track.append(link);
+    }
+    const point = create("div",null,"point "+r.side);
+    point.append(create("b","#"+r.id), create("small",names[r.side]+(r.label ? " · "+r.label : "")));
+    track.append(point);
+  }
+  el("pathPager").hidden = path.length <= 4;
+  el("pathRange").textContent = (offset+1)+"–"+end+" of "+path.length;
+  el("pathPrev").disabled = offset === 0;
+  el("pathNext").disabled = end === path.length;
+}
+el("pathPrev").onclick = () => { offset -= 3; drawPath(); };
+el("pathNext").onclick = () => { offset += 3; drawPath(); };
+
+function drawDecision() {
+  const r = shown[cursor];
+  el("prev").disabled = cursor === 0;
+  el("next").disabled = cursor+1 >= shown.length;
+  el("position").textContent = (r ? cursor+1 : 0)+" of "+shown.length;
+  el("empty").hidden = !!r;
+  el("decision").hidden = !r;
+  if (!r) return;
+  el("selected").textContent = "Row #"+r.id+" · "+names[r.side]+(r.label ? " · "+r.label : "");
+  const target = evaluation(r) ? eligible : evaluation;
+  path = r.exposed ? trail(r,target) : [];
+  let reason;
+  if (r.side === "gap") {
+    reason = "Inside the time gap. This row is excluded from both splits, regardless of any matches.";
+  } else if (r.side === "purged") {
+    reason = "Removed from training because it connects to evaluation row #"+path[path.length-1].r.id+".";
+  } else if (eligible(r)) {
+    reason = r.exposed ? "Linked to evaluation but retained because purging is off." :
+      "Eligible for training. No saved path reaches evaluation.";
+  } else {
+    reason = "At or after the cutoff. ";
+    reason += r.matches.length ? "Directly matched eligible training data before purge." :
+      r.exposed ? "Linked indirectly to eligible training rows, with no direct match." :
+      "No link to eligible training rows.";
+  }
+  if (path.some(p => p.r.side === "gap") && r.side !== "gap") {
+    reason += " The path runs through the gap.";
+  }
+  el("reason").textContent = reason;
+  el("trace").hidden = !path.length;
+  if (path.length) {
+    el("caption").textContent = "Component #"+r.group+" · "+(path.length-1)+
+      (path.length === 2 ? " saved link" : " saved links");
+    offset = 0;
+    drawPath();
+  }
+  const witness = r.matches.map(([rule,id]) => checks[rule]+" with #"+id).join(" · ");
+  el("match").textContent = witness;
+  el("match").hidden = !witness;
+}
+function refresh() {
+  const number = find.value.trim();
+  shown = number ? all.filter(r => String(r.id) === number) :
+    all.filter(r => filters[scope.value][1](r) && (!label.value || r.label === label.value));
+  cursor = 0;
+  drawDecision();
+}
+function reset(filter=initial, code="") {
+  scope.value = filter;
+  label.value = code;
+  find.value = "";
+  refresh();
+}
+scope.onchange = label.onchange = () => {find.value = ""; refresh();};
+find.oninput = () => {scope.value = "all"; label.value = ""; refresh();};
+el("reset").onclick = () => reset();
+el("prev").onclick = () => {cursor--; drawDecision();};
+el("next").onclick = () => {cursor++; drawDecision();};
+
+const totals = [all.filter(eligible).length, all.filter(r => r.side==="train").length, all.filter(evaluation).length];
+const gap = row => row[3]/totals[2] - row[2]/totals[1];
+labels.sort((a,b) => Math.abs(gap(b)) - Math.abs(gap(a)));
+let page = 0;
+function drawLabels() {
+  const end = Math.min(page+5,labels.length);
+  el("shares").replaceChildren();
+  for (const row of labels.slice(page,end)) {
+    const tr = create("tr"), th = create("th"), button = create("button",row[0]);
+    button.onclick = () => {
+      reset("all",row[0]);
+      scope.focus({preventScroll:true});
+      el("inspector").scrollIntoView({block:"nearest"});
+    };
+    th.append(button);
+    tr.append(th);
+    for (const [i,total] of totals.entries()) {
+      const count = row[i+1], percentage = 100*count/total;
+      const text = el("counts").checked ? String(count) : percentage.toFixed(1)+"%";
+      const td = create("td",text,count ? "" : "missing");
+      td.title = count+" of "+total;
+      const bar = create("i"), fill = create("span");
+      fill.style.width = percentage+"%";
+      bar.append(fill);
+      td.append(bar);
+      tr.append(td);
+    }
+    const delta = 100*gap(row);
+    tr.append(create("td",(delta>0 ? "+" : "")+delta.toFixed(1)));
+    el("shares").append(tr);
+  }
+  el("labelPager").hidden = labels.length <= 5;
+  el("labelRange").textContent = (page+1)+"–"+end+" of "+labels.length;
+  el("labelPrev").disabled = page === 0;
+  el("labelNext").disabled = end === labels.length;
+}
+el("counts").onchange = drawLabels;
+el("labelPrev").onclick = () => {page -= 5; drawLabels();};
+el("labelNext").onclick = () => {page += 5; drawLabels();};
+reset();
+drawLabels();
+</script>
+</body>
+</html>

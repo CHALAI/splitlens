@@ -1,0 +1,33 @@
+date,id,account,text,label
+2025-06-01,D01,alder,Send these crates to the southern freight terminal tomorrow.,reroute
+2025-06-01,D02,elm,Which stop was the last recorded checkpoint for the return?,tracking
+2025-06-01,D03,maple,Please send a receipt for our latest overnight shipment.,invoice
+2025-06-02,D04,alder,Can you transport lithium batteries on the overnight service?,hazmat
+2025-06-02,D05,granite,We need an itemized breakdown of the failed delivery charge.,invoice
+2025-06-03,D06,cedar,The parcel has not moved since the last depot scan.,tracking
+2025-06-04,D07,heather,Deliver this package to the new apartment on the next block.,reroute
+2025-06-04,D08,iris,How do I ship an unopened aerosol can?,hazmat
+2025-06-05,D09,juniper,Can you correct a second charge for weekend collection?,invoice
+2025-06-05,D10,kelp,The tracking page shows a collection time in the future.,tracking
+2025-06-06,D11,larch,Where can we declare dry ice for a refrigerated parcel?,hazmat
+2025-06-07,D12,nectar,My delivery confirmation lists the wrong city.,tracking
+2025-06-07,D13,opal,Leave the cartons at the front desk in building nine.,reroute
+2025-06-08,D14,pine,There is no link to download last week's receipt.,invoice
+2025-06-09,D15,quartz,Could I follow the driver's progress without an account?,tracking
+2025-06-10,D16,reed,Is a depot pickup possible instead of home delivery?,reroute
+2025-06-10,D17,sage,What currency will appear on our monthly bill?,invoice
+2025-06-11,D18,thistle,Replace our tax reference on the May statement.,invoice
+2025-06-12,D19,umber,Change the handoff point to the east gate after lunch.,reroute
+2025-06-13,D20,violet,Did the second box leave the sorting hub yesterday?,tracking
+2025-06-14,D04,birch,Are loose lithium cells acceptable on a regional air shipment?,hazmat
+2025-06-14,D22,willow,A fuel surcharge appeared twice on my card statement.,invoice
+2025-06-15,D23,yarrow,Please hold the next order at reception for my colleague.,reroute
+2025-06-16,D24,aspen,Are loose lithium cells acceptable on an international air shipment?,hazmat
+2025-06-16,D25,beech,THE PARCEL HAS NOT MOVED SINCE THE LAST DEPOT SCAN.,tracking
+2025-06-17,D08,clover,Are pressurized sprays allowed via ground service?,hazmat
+2025-06-17,D27,juniper,The courier marked our shipment delivered at midnight.,tracking
+2025-06-18,D28,daisy,The courier marked our shipment delivered at midnight.,tracking
+2025-06-19,D29,fern,Where can we declare dry ice for a refrigerated package?,hazmat
+2025-06-20,D30,gorse,Can the recipient see the current location of the truck?,tracking
+2025-06-21,D31,holly,I was billed for a pickup that never happened.,invoice
+2025-06-22,D32,ivy,Route both boxes to the branch near the train station.,reroute
