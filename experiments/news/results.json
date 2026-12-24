@@ -1,0 +1,1757 @@
+{
+  "sha256": "1f5f08691f0ce576cb0b5cfdbcb8c55e0ec14dda8f3e07933da72c500338845a",
+  "unicode": "14.0.0",
+  "source_rows": 422937,
+  "omitted_partial_week": 10461,
+  "weeks": [
+    {
+      "monday": "2014-03-10",
+      "rows": 12475,
+      "volume": {
+        "status": "ok",
+        "multi_category_linked": 217,
+        "mixed_stories": 0,
+        "cutoff": "2014-03-13T12:42:42.668Z",
+        "train_before": 9980,
+        "eval": 2495,
+        "gap": 0,
+        "text_hits": 54,
+        "story_hits": 16,
+        "direct": 69,
+        "linked": 596,
+        "earlier_linked": 2120,
+        "crosses": 8
+      },
+      "buffer": {
+        "status": "ok",
+        "multi_category_linked": 217,
+        "mixed_stories": 0,
+        "cutoff": "2014-03-13T12:42:42.668Z",
+        "train_before": 8363,
+        "eval": 2495,
+        "gap": 1617,
+        "text_hits": 52,
+        "story_hits": 0,
+        "direct": 52,
+        "linked": 596,
+        "earlier_linked": 1842,
+        "crosses": 8
+      },
+      "weekend": {
+        "status": "no_eval",
+        "eval": 0,
+        "train_before": 12475,
+        "gap": 0
+      },
+      "sensitivity": {
+        "group_only": [
+          0,
+          16,
+          33,
+          322
+        ],
+        "le2": [
+          155,
+          596,
+          1938,
+          721
+        ],
+        "le3": [
+          161,
+          596,
+          2120,
+          794
+        ],
+        "le5": [
+          161,
+          596,
+          2120,
+          794
+        ],
+        "le10": [
+          161,
+          596,
+          2120,
+          794
+        ],
+        "all": [
+          161,
+          596,
+          2120,
+          794
+        ]
+      }
+    },
+    {
+      "monday": "2014-03-17",
+      "rows": 22730,
+      "volume": {
+        "status": "ok",
+        "multi_category_linked": 747,
+        "mixed_stories": 0,
+        "cutoff": "2014-03-22T17:40:02.840Z",
+        "train_before": 18184,
+        "eval": 4546,
+        "gap": 0,
+        "text_hits": 71,
+        "story_hits": 16,
+        "direct": 81,
+        "linked": 1724,
+        "earlier_linked": 5442,
+        "crosses": 18
+      },
+      "buffer": {
+        "status": "ok",
+        "multi_category_linked": 747,
+        "mixed_stories": 0,
+        "cutoff": "2014-03-22T17:40:02.840Z",
+        "train_before": 15996,
+        "eval": 4546,
+        "gap": 2188,
+        "text_hits": 53,
+        "story_hits": 0,
+        "direct": 53,
+        "linked": 1708,
+        "earlier_linked": 4731,
+        "crosses": 17
+      },
+      "weekend": {
+        "status": "ok",
+        "multi_category_linked": 1212,
+        "mixed_stories": 0,
+        "cutoff": "2014-03-22T00:00:00.000Z",
+        "train_before": 15996,
+        "eval": 6734,
+        "gap": 0,
+        "text_hits": 82,
+        "story_hits": 0,
+        "direct": 82,
+        "linked": 2223,
+        "earlier_linked": 4731,
+        "crosses": 17
+      },
+      "sensitivity": {
+        "group_only": [
+          0,
+          16,
+          182,
+          440
+        ],
+        "le2": [
+          382,
+          1724,
+          3328,
+          1188
+        ],
+        "le3": [
+          399,
+          1724,
+          5079,
+          1467
+        ],
+        "le5": [
+          400,
+          1724,
+          5079,
+          1467
+        ],
+        "le10": [
+          402,
+          1724,
+          5442,
+          1505
+        ],
+        "all": [
+          402,
+          1724,
+          5442,
+          1505
+        ]
+      }
+    },
+    {
+      "monday": "2014-03-24",
+      "rows": 32967,
+      "volume": {
+        "status": "ok",
+        "multi_category_linked": 2605,
+        "mixed_stories": 0,
+        "cutoff": "2014-03-29T05:45:10.831Z",
+        "train_before": 26373,
+        "eval": 6594,
+        "gap": 0,
+        "text_hits": 459,
+        "story_hits": 92,
+        "direct": 544,
+        "linked": 4553,
+        "earlier_linked": 14822,
+        "crosses": 40
+      },
+      "buffer": {
+        "status": "ok",
+        "multi_category_linked": 2473,
+        "mixed_stories": 0,
+        "cutoff": "2014-03-29T05:45:10.831Z",
+        "train_before": 20913,
+        "eval": 6594,
+        "gap": 5460,
+        "text_hits": 210,
+        "story_hits": 0,
+        "direct": 210,
+        "linked": 4190,
+        "earlier_linked": 10765,
+        "crosses": 29
+      },
+      "weekend": {
+        "status": "ok",
+        "multi_category_linked": 3421,
+        "mixed_stories": 0,
+        "cutoff": "2014-03-29T00:00:00.000Z",
+        "train_before": 24678,
+        "eval": 8289,
+        "gap": 0,
+        "text_hits": 420,
+        "story_hits": 0,
+        "direct": 420,
+        "linked": 5297,
+        "earlier_linked": 13836,
+        "crosses": 35
+      },
+      "sensitivity": {
+        "group_only": [
+          0,
+          92,
+          6,
+          317
+        ],
+        "le2": [
+          1124,
+          4341,
+          13048,
+          4248
+        ],
+        "le3": [
+          1270,
+          4442,
+          13515,
+          7301
+        ],
+        "le5": [
+          1297,
+          4528,
+          14576,
+          8420
+        ],
+        "le10": [
+          1299,
+          4553,
+          14576,
+          8420
+        ],
+        "all": [
+          1300,
+          4553,
+          14822,
+          10521
+        ]
+      }
+    },
+    {
+      "monday": "2014-03-31",
+      "rows": 15397,
+      "volume": {
+        "status": "ok",
+        "multi_category_linked": 401,
+        "mixed_stories": 0,
+        "cutoff": "2014-04-02T09:24:37.416Z",
+        "train_before": 12317,
+        "eval": 3080,
+        "gap": 0,
+        "text_hits": 152,
+        "story_hits": 132,
+        "direct": 284,
+        "linked": 1785,
+        "earlier_linked": 6252,
+        "crosses": 20
+      },
+      "buffer": {
+        "status": "ok",
+        "multi_category_linked": 363,
+        "mixed_stories": 0,
+        "cutoff": "2014-04-02T09:24:37.416Z",
+        "train_before": 5562,
+        "eval": 3080,
+        "gap": 6755,
+        "text_hits": 41,
+        "story_hits": 0,
+        "direct": 41,
+        "linked": 1356,
+        "earlier_linked": 2596,
+        "crosses": 9
+      },
+      "weekend": {
+        "status": "no_eval",
+        "eval": 0,
+        "train_before": 15397,
+        "gap": 0
+      },
+      "sensitivity": {
+        "group_only": [
+          0,
+          132,
+          188,
+          320
+        ],
+        "le2": [
+          489,
+          1731,
+          5736,
+          1167
+        ],
+        "le3": [
+          533,
+          1785,
+          5799,
+          1858
+        ],
+        "le5": [
+          537,
+          1785,
+          6252,
+          2749
+        ],
+        "le10": [
+          537,
+          1785,
+          6252,
+          2749
+        ],
+        "all": [
+          537,
+          1785,
+          6252,
+          2749
+        ]
+      }
+    },
+    {
+      "monday": "2014-04-07",
+      "rows": 25939,
+      "volume": {
+        "status": "ok",
+        "multi_category_linked": 1458,
+        "mixed_stories": 0,
+        "cutoff": "2014-04-12T11:06:51.581Z",
+        "train_before": 20751,
+        "eval": 5188,
+        "gap": 0,
+        "text_hits": 421,
+        "story_hits": 24,
+        "direct": 445,
+        "linked": 3038,
+        "earlier_linked": 12036,
+        "crosses": 32
+      },
+      "buffer": {
+        "status": "ok",
+        "multi_category_linked": 1458,
+        "mixed_stories": 0,
+        "cutoff": "2014-04-12T11:06:51.581Z",
+        "train_before": 11948,
+        "eval": 5188,
+        "gap": 8803,
+        "text_hits": 25,
+        "story_hits": 0,
+        "direct": 25,
+        "linked": 2027,
+        "earlier_linked": 5840,
+        "crosses": 7
+      },
+      "weekend": {
+        "status": "ok",
+        "multi_category_linked": 2785,
+        "mixed_stories": 0,
+        "cutoff": "2014-04-12T00:00:00.000Z",
+        "train_before": 17444,
+        "eval": 8495,
+        "gap": 0,
+        "text_hits": 394,
+        "story_hits": 0,
+        "direct": 394,
+        "linked": 4541,
+        "earlier_linked": 9931,
+        "crosses": 27
+      },
+      "sensitivity": {
+        "group_only": [
+          0,
+          24,
+          2,
+          377
+        ],
+        "le2": [
+          787,
+          2973,
+          9766,
+          1707
+        ],
+        "le3": [
+          856,
+          3008,
+          11320,
+          3215
+        ],
+        "le5": [
+          866,
+          3038,
+          11949,
+          5554
+        ],
+        "le10": [
+          868,
+          3038,
+          12036,
+          8733
+        ],
+        "all": [
+          868,
+          3038,
+          12036,
+          8733
+        ]
+      }
+    },
+    {
+      "monday": "2014-04-14",
+      "rows": 33150,
+      "volume": {
+        "status": "ok",
+        "multi_category_linked": 2769,
+        "mixed_stories": 0,
+        "cutoff": "2014-04-19T05:10:56.197Z",
+        "train_before": 26520,
+        "eval": 6630,
+        "gap": 0,
+        "text_hits": 396,
+        "story_hits": 100,
+        "direct": 492,
+        "linked": 4687,
+        "earlier_linked": 11764,
+        "crosses": 35
+      },
+      "buffer": {
+        "status": "ok",
+        "multi_category_linked": 2769,
+        "mixed_stories": 0,
+        "cutoff": "2014-04-19T05:10:56.197Z",
+        "train_before": 22391,
+        "eval": 6630,
+        "gap": 4129,
+        "text_hits": 215,
+        "story_hits": 0,
+        "direct": 215,
+        "linked": 4274,
+        "earlier_linked": 9328,
+        "crosses": 29
+      },
+      "weekend": {
+        "status": "ok",
+        "multi_category_linked": 2769,
+        "mixed_stories": 0,
+        "cutoff": "2014-04-19T00:00:00.000Z",
+        "train_before": 26449,
+        "eval": 6701,
+        "gap": 0,
+        "text_hits": 387,
+        "story_hits": 0,
+        "direct": 387,
+        "linked": 4758,
+        "earlier_linked": 11693,
+        "crosses": 35
+      },
+      "sensitivity": {
+        "group_only": [
+          0,
+          100,
+          71,
+          359
+        ],
+        "le2": [
+          1216,
+          3816,
+          8960,
+          1822
+        ],
+        "le3": [
+          1346,
+          4394,
+          11398,
+          4841
+        ],
+        "le5": [
+          1373,
+          4687,
+          11498,
+          7889
+        ],
+        "le10": [
+          1374,
+          4687,
+          11764,
+          8155
+        ],
+        "all": [
+          1374,
+          4687,
+          11764,
+          8155
+        ]
+      }
+    },
+    {
+      "monday": "2014-04-21",
+      "rows": 22841,
+      "volume": {
+        "status": "ok",
+        "multi_category_linked": 1453,
+        "mixed_stories": 0,
+        "cutoff": "2014-04-25T05:22:42.134Z",
+        "train_before": 18272,
+        "eval": 4569,
+        "gap": 0,
+        "text_hits": 228,
+        "story_hits": 110,
+        "direct": 336,
+        "linked": 2248,
+        "earlier_linked": 7759,
+        "crosses": 17
+      },
+      "buffer": {
+        "status": "ok",
+        "multi_category_linked": 1382,
+        "mixed_stories": 0,
+        "cutoff": "2014-04-25T05:22:42.134Z",
+        "train_before": 12796,
+        "eval": 4569,
+        "gap": 5476,
+        "text_hits": 100,
+        "story_hits": 0,
+        "direct": 100,
+        "linked": 1891,
+        "earlier_linked": 4651,
+        "crosses": 11
+      },
+      "weekend": {
+        "status": "no_eval",
+        "eval": 0,
+        "train_before": 22841,
+        "gap": 0
+      },
+      "sensitivity": {
+        "group_only": [
+          0,
+          110,
+          76,
+          338
+        ],
+        "le2": [
+          732,
+          2020,
+          5979,
+          1349
+        ],
+        "le3": [
+          787,
+          2089,
+          6604,
+          2552
+        ],
+        "le5": [
+          792,
+          2248,
+          7759,
+          2946
+        ],
+        "le10": [
+          792,
+          2248,
+          7759,
+          2946
+        ],
+        "all": [
+          792,
+          2248,
+          7759,
+          2946
+        ]
+      }
+    },
+    {
+      "monday": "2014-04-28",
+      "rows": 10617,
+      "volume": {
+        "status": "ok",
+        "multi_category_linked": 426,
+        "mixed_stories": 0,
+        "cutoff": "2014-04-30T15:11:08.100Z",
+        "train_before": 8493,
+        "eval": 2124,
+        "gap": 0,
+        "text_hits": 91,
+        "story_hits": 34,
+        "direct": 121,
+        "linked": 1077,
+        "earlier_linked": 2687,
+        "crosses": 12
+      },
+      "buffer": {
+        "status": "ok",
+        "multi_category_linked": 426,
+        "mixed_stories": 0,
+        "cutoff": "2014-04-30T15:11:08.100Z",
+        "train_before": 2296,
+        "eval": 2124,
+        "gap": 6197,
+        "text_hits": 13,
+        "story_hits": 0,
+        "direct": 13,
+        "linked": 586,
+        "earlier_linked": 903,
+        "crosses": 5
+      },
+      "weekend": {
+        "status": "ok",
+        "multi_category_linked": 0,
+        "mixed_stories": 0,
+        "cutoff": "2014-05-03T00:00:00.000Z",
+        "train_before": 10556,
+        "eval": 61,
+        "gap": 0,
+        "text_hits": 0,
+        "story_hits": 0,
+        "direct": 0,
+        "linked": 0,
+        "earlier_linked": 0,
+        "crosses": 0
+      },
+      "sensitivity": {
+        "group_only": [
+          0,
+          34,
+          145,
+          336
+        ],
+        "le2": [
+          192,
+          1077,
+          2687,
+          1631
+        ],
+        "le3": [
+          199,
+          1077,
+          2687,
+          1806
+        ],
+        "le5": [
+          199,
+          1077,
+          2687,
+          1806
+        ],
+        "le10": [
+          199,
+          1077,
+          2687,
+          1806
+        ],
+        "all": [
+          199,
+          1077,
+          2687,
+          1806
+        ]
+      }
+    },
+    {
+      "monday": "2014-05-05",
+      "rows": 27918,
+      "volume": {
+        "status": "ok",
+        "multi_category_linked": 1473,
+        "mixed_stories": 0,
+        "cutoff": "2014-05-09T11:41:28.545Z",
+        "train_before": 22334,
+        "eval": 5584,
+        "gap": 0,
+        "text_hits": 233,
+        "story_hits": 3,
+        "direct": 236,
+        "linked": 2829,
+        "earlier_linked": 11322,
+        "crosses": 20
+      },
+      "buffer": {
+        "status": "ok",
+        "multi_category_linked": 1152,
+        "mixed_stories": 0,
+        "cutoff": "2014-05-09T11:41:28.545Z",
+        "train_before": 15222,
+        "eval": 5584,
+        "gap": 7112,
+        "text_hits": 38,
+        "story_hits": 0,
+        "direct": 38,
+        "linked": 2112,
+        "earlier_linked": 6499,
+        "crosses": 8
+      },
+      "weekend": {
+        "status": "ok",
+        "multi_category_linked": 1283,
+        "mixed_stories": 0,
+        "cutoff": "2014-05-10T00:00:00.000Z",
+        "train_before": 23817,
+        "eval": 4101,
+        "gap": 0,
+        "text_hits": 178,
+        "story_hits": 0,
+        "direct": 178,
+        "linked": 2068,
+        "earlier_linked": 11183,
+        "crosses": 17
+      },
+      "sensitivity": {
+        "group_only": [
+          0,
+          3,
+          24,
+          327
+        ],
+        "le2": [
+          832,
+          2535,
+          8277,
+          1601
+        ],
+        "le3": [
+          907,
+          2657,
+          9677,
+          2537
+        ],
+        "le5": [
+          919,
+          2657,
+          10970,
+          7084
+        ],
+        "le10": [
+          923,
+          2829,
+          11322,
+          7084
+        ],
+        "all": [
+          923,
+          2829,
+          11322,
+          7084
+        ]
+      }
+    },
+    {
+      "monday": "2014-05-12",
+      "rows": 14643,
+      "volume": {
+        "status": "ok",
+        "multi_category_linked": 652,
+        "mixed_stories": 0,
+        "cutoff": "2014-05-18T07:39:03.917Z",
+        "train_before": 11714,
+        "eval": 2929,
+        "gap": 0,
+        "text_hits": 68,
+        "story_hits": 164,
+        "direct": 229,
+        "linked": 1174,
+        "earlier_linked": 4385,
+        "crosses": 18
+      },
+      "buffer": {
+        "status": "ok",
+        "multi_category_linked": 624,
+        "mixed_stories": 0,
+        "cutoff": "2014-05-18T07:39:03.917Z",
+        "train_before": 7833,
+        "eval": 2929,
+        "gap": 3881,
+        "text_hits": 12,
+        "story_hits": 0,
+        "direct": 12,
+        "linked": 779,
+        "earlier_linked": 2328,
+        "crosses": 7
+      },
+      "weekend": {
+        "status": "ok",
+        "multi_category_linked": 1238,
+        "mixed_stories": 0,
+        "cutoff": "2014-05-17T00:00:00.000Z",
+        "train_before": 7833,
+        "eval": 6810,
+        "gap": 0,
+        "text_hits": 20,
+        "story_hits": 0,
+        "direct": 20,
+        "linked": 1728,
+        "earlier_linked": 2346,
+        "crosses": 8
+      },
+      "sensitivity": {
+        "group_only": [
+          0,
+          164,
+          10,
+          315
+        ],
+        "le2": [
+          232,
+          1036,
+          2909,
+          789
+        ],
+        "le3": [
+          237,
+          1088,
+          3352,
+          850
+        ],
+        "le5": [
+          238,
+          1088,
+          3817,
+          1315
+        ],
+        "le10": [
+          239,
+          1174,
+          4385,
+          1315
+        ],
+        "all": [
+          239,
+          1174,
+          4385,
+          1315
+        ]
+      }
+    },
+    {
+      "monday": "2014-05-19",
+      "rows": 31521,
+      "volume": {
+        "status": "ok",
+        "multi_category_linked": 2379,
+        "mixed_stories": 0,
+        "cutoff": "2014-05-23T21:40:16.323Z",
+        "train_before": 25216,
+        "eval": 6305,
+        "gap": 0,
+        "text_hits": 346,
+        "story_hits": 174,
+        "direct": 515,
+        "linked": 3749,
+        "earlier_linked": 13974,
+        "crosses": 26
+      },
+      "buffer": {
+        "status": "ok",
+        "multi_category_linked": 2379,
+        "mixed_stories": 0,
+        "cutoff": "2014-05-23T21:40:16.323Z",
+        "train_before": 19005,
+        "eval": 6305,
+        "gap": 6211,
+        "text_hits": 97,
+        "story_hits": 0,
+        "direct": 97,
+        "linked": 3385,
+        "earlier_linked": 9287,
+        "crosses": 14
+      },
+      "weekend": {
+        "status": "ok",
+        "multi_category_linked": 1738,
+        "mixed_stories": 0,
+        "cutoff": "2014-05-24T00:00:00.000Z",
+        "train_before": 26294,
+        "eval": 5227,
+        "gap": 0,
+        "text_hits": 344,
+        "story_hits": 7,
+        "direct": 349,
+        "linked": 3125,
+        "earlier_linked": 14903,
+        "crosses": 31
+      },
+      "sensitivity": {
+        "group_only": [
+          0,
+          174,
+          49,
+          308
+        ],
+        "le2": [
+          1012,
+          3544,
+          11804,
+          3960
+        ],
+        "le3": [
+          1109,
+          3714,
+          12505,
+          4672
+        ],
+        "le5": [
+          1124,
+          3714,
+          12862,
+          6474
+        ],
+        "le10": [
+          1124,
+          3714,
+          12862,
+          6474
+        ],
+        "all": [
+          1125,
+          3749,
+          13974,
+          6474
+        ]
+      }
+    },
+    {
+      "monday": "2014-05-26",
+      "rows": 16767,
+      "volume": {
+        "status": "ok",
+        "multi_category_linked": 879,
+        "mixed_stories": 0,
+        "cutoff": "2014-05-29T08:46:32.068Z",
+        "train_before": 13413,
+        "eval": 3354,
+        "gap": 0,
+        "text_hits": 155,
+        "story_hits": 67,
+        "direct": 219,
+        "linked": 2162,
+        "earlier_linked": 6048,
+        "crosses": 23
+      },
+      "buffer": {
+        "status": "ok",
+        "multi_category_linked": 743,
+        "mixed_stories": 0,
+        "cutoff": "2014-05-29T08:46:32.068Z",
+        "train_before": 8968,
+        "eval": 3354,
+        "gap": 4445,
+        "text_hits": 44,
+        "story_hits": 0,
+        "direct": 44,
+        "linked": 1297,
+        "earlier_linked": 3300,
+        "crosses": 12
+      },
+      "weekend": {
+        "status": "no_eval",
+        "eval": 0,
+        "train_before": 16767,
+        "gap": 0
+      },
+      "sensitivity": {
+        "group_only": [
+          0,
+          67,
+          4,
+          303
+        ],
+        "le2": [
+          429,
+          2044,
+          4384,
+          1583
+        ],
+        "le3": [
+          441,
+          2044,
+          4551,
+          1583
+        ],
+        "le5": [
+          441,
+          2044,
+          4551,
+          1583
+        ],
+        "le10": [
+          441,
+          2044,
+          4551,
+          1583
+        ],
+        "all": [
+          442,
+          2162,
+          6048,
+          1615
+        ]
+      }
+    },
+    {
+      "monday": "2014-06-02",
+      "rows": 9202,
+      "volume": {
+        "status": "ok",
+        "multi_category_linked": 212,
+        "mixed_stories": 0,
+        "cutoff": "2014-06-04T15:47:19.858Z",
+        "train_before": 7361,
+        "eval": 1841,
+        "gap": 0,
+        "text_hits": 88,
+        "story_hits": 126,
+        "direct": 214,
+        "linked": 1050,
+        "earlier_linked": 1703,
+        "crosses": 13
+      },
+      "buffer": {
+        "status": "ok",
+        "multi_category_linked": 212,
+        "mixed_stories": 0,
+        "cutoff": "2014-06-04T15:47:19.858Z",
+        "train_before": 1171,
+        "eval": 1841,
+        "gap": 6190,
+        "text_hits": 3,
+        "story_hits": 0,
+        "direct": 3,
+        "linked": 236,
+        "earlier_linked": 308,
+        "crosses": 2
+      },
+      "weekend": {
+        "status": "no_eval",
+        "eval": 0,
+        "train_before": 9202,
+        "gap": 0
+      },
+      "sensitivity": {
+        "group_only": [
+          0,
+          126,
+          10,
+          423
+        ],
+        "le2": [
+          123,
+          1017,
+          1690,
+          765
+        ],
+        "le3": [
+          125,
+          1050,
+          1703,
+          765
+        ],
+        "le5": [
+          125,
+          1050,
+          1703,
+          765
+        ],
+        "le10": [
+          125,
+          1050,
+          1703,
+          765
+        ],
+        "all": [
+          125,
+          1050,
+          1703,
+          765
+        ]
+      }
+    },
+    {
+      "monday": "2014-06-09",
+      "rows": 13724,
+      "volume": {
+        "status": "ok",
+        "multi_category_linked": 1259,
+        "mixed_stories": 0,
+        "cutoff": "2014-06-15T05:15:21.165Z",
+        "train_before": 10979,
+        "eval": 2745,
+        "gap": 0,
+        "text_hits": 215,
+        "story_hits": 11,
+        "direct": 223,
+        "linked": 2091,
+        "earlier_linked": 7067,
+        "crosses": 30
+      },
+      "buffer": {
+        "status": "ok",
+        "multi_category_linked": 1048,
+        "mixed_stories": 0,
+        "cutoff": "2014-06-15T05:15:21.165Z",
+        "train_before": 5759,
+        "eval": 2745,
+        "gap": 5220,
+        "text_hits": 73,
+        "story_hits": 0,
+        "direct": 73,
+        "linked": 1211,
+        "earlier_linked": 3161,
+        "crosses": 13
+      },
+      "weekend": {
+        "status": "ok",
+        "multi_category_linked": 3332,
+        "mixed_stories": 0,
+        "cutoff": "2014-06-14T00:00:00.000Z",
+        "train_before": 5759,
+        "eval": 7965,
+        "gap": 0,
+        "text_hits": 366,
+        "story_hits": 0,
+        "direct": 366,
+        "linked": 4492,
+        "earlier_linked": 4387,
+        "crosses": 24
+      },
+      "sensitivity": {
+        "group_only": [
+          0,
+          11,
+          91,
+          283
+        ],
+        "le2": [
+          498,
+          1788,
+          5401,
+          1481
+        ],
+        "le3": [
+          537,
+          1788,
+          5584,
+          1481
+        ],
+        "le5": [
+          541,
+          1890,
+          5797,
+          2027
+        ],
+        "le10": [
+          542,
+          1929,
+          6063,
+          2805
+        ],
+        "all": [
+          543,
+          2091,
+          7067,
+          5625
+        ]
+      }
+    },
+    {
+      "monday": "2014-06-16",
+      "rows": 17511,
+      "volume": {
+        "status": "ok",
+        "multi_category_linked": 1720,
+        "mixed_stories": 0,
+        "cutoff": "2014-06-18T23:50:39.744Z",
+        "train_before": 14008,
+        "eval": 3503,
+        "gap": 0,
+        "text_hits": 128,
+        "story_hits": 0,
+        "direct": 128,
+        "linked": 2331,
+        "earlier_linked": 7216,
+        "crosses": 13
+      },
+      "buffer": {
+        "status": "ok",
+        "multi_category_linked": 1409,
+        "mixed_stories": 0,
+        "cutoff": "2014-06-18T23:50:39.744Z",
+        "train_before": 7138,
+        "eval": 3503,
+        "gap": 6870,
+        "text_hits": 18,
+        "story_hits": 0,
+        "direct": 18,
+        "linked": 1723,
+        "earlier_linked": 3534,
+        "crosses": 5
+      },
+      "weekend": {
+        "status": "no_eval",
+        "eval": 0,
+        "train_before": 17511,
+        "gap": 0
+      },
+      "sensitivity": {
+        "group_only": [
+          0,
+          0,
+          0,
+          314
+        ],
+        "le2": [
+          471,
+          2030,
+          3996,
+          2128
+        ],
+        "le3": [
+          502,
+          2331,
+          5078,
+          3106
+        ],
+        "le5": [
+          508,
+          2331,
+          6032,
+          3754
+        ],
+        "le10": [
+          510,
+          2331,
+          7216,
+          5261
+        ],
+        "all": [
+          510,
+          2331,
+          7216,
+          5261
+        ]
+      }
+    },
+    {
+      "monday": "2014-06-23",
+      "rows": 24726,
+      "volume": {
+        "status": "ok",
+        "multi_category_linked": 2003,
+        "mixed_stories": 0,
+        "cutoff": "2014-06-28T02:43:04.678Z",
+        "train_before": 19780,
+        "eval": 4946,
+        "gap": 0,
+        "text_hits": 257,
+        "story_hits": 7,
+        "direct": 264,
+        "linked": 2969,
+        "earlier_linked": 11987,
+        "crosses": 24
+      },
+      "buffer": {
+        "status": "ok",
+        "multi_category_linked": 2003,
+        "mixed_stories": 0,
+        "cutoff": "2014-06-28T02:43:04.678Z",
+        "train_before": 14617,
+        "eval": 4946,
+        "gap": 5163,
+        "text_hits": 87,
+        "story_hits": 0,
+        "direct": 87,
+        "linked": 2633,
+        "earlier_linked": 7860,
+        "crosses": 15
+      },
+      "weekend": {
+        "status": "ok",
+        "multi_category_linked": 2479,
+        "mixed_stories": 0,
+        "cutoff": "2014-06-28T00:00:00.000Z",
+        "train_before": 19064,
+        "eval": 5662,
+        "gap": 0,
+        "text_hits": 269,
+        "story_hits": 0,
+        "direct": 269,
+        "linked": 3572,
+        "earlier_linked": 11555,
+        "crosses": 25
+      },
+      "sensitivity": {
+        "group_only": [
+          0,
+          7,
+          45,
+          450
+        ],
+        "le2": [
+          772,
+          2708,
+          7079,
+          2016
+        ],
+        "le3": [
+          827,
+          2771,
+          9528,
+          3930
+        ],
+        "le5": [
+          830,
+          2878,
+          10154,
+          4454
+        ],
+        "le10": [
+          832,
+          2878,
+          10602,
+          4902
+        ],
+        "all": [
+          834,
+          2969,
+          11987,
+          7628
+        ]
+      }
+    },
+    {
+      "monday": "2014-06-30",
+      "rows": 30629,
+      "volume": {
+        "status": "ok",
+        "multi_category_linked": 1725,
+        "mixed_stories": 0,
+        "cutoff": "2014-07-04T23:51:13.684Z",
+        "train_before": 24503,
+        "eval": 6126,
+        "gap": 0,
+        "text_hits": 359,
+        "story_hits": 43,
+        "direct": 391,
+        "linked": 3007,
+        "earlier_linked": 14612,
+        "crosses": 29
+      },
+      "buffer": {
+        "status": "ok",
+        "multi_category_linked": 1725,
+        "mixed_stories": 0,
+        "cutoff": "2014-07-04T23:51:13.684Z",
+        "train_before": 20877,
+        "eval": 6126,
+        "gap": 3626,
+        "text_hits": 170,
+        "story_hits": 0,
+        "direct": 170,
+        "linked": 2438,
+        "earlier_linked": 11915,
+        "crosses": 17
+      },
+      "weekend": {
+        "status": "ok",
+        "multi_category_linked": 1682,
+        "mixed_stories": 0,
+        "cutoff": "2014-07-05T00:00:00.000Z",
+        "train_before": 24565,
+        "eval": 6064,
+        "gap": 0,
+        "text_hits": 346,
+        "story_hits": 0,
+        "direct": 346,
+        "linked": 2945,
+        "earlier_linked": 14635,
+        "crosses": 28
+      },
+      "sensitivity": {
+        "group_only": [
+          0,
+          43,
+          21,
+          365
+        ],
+        "le2": [
+          1154,
+          2310,
+          7373,
+          1891
+        ],
+        "le3": [
+          1267,
+          2561,
+          9495,
+          3463
+        ],
+        "le5": [
+          1286,
+          2607,
+          10371,
+          3972
+        ],
+        "le10": [
+          1287,
+          2825,
+          10379,
+          4256
+        ],
+        "all": [
+          1289,
+          3007,
+          14612,
+          12568
+        ]
+      }
+    },
+    {
+      "monday": "2014-07-07",
+      "rows": 14177,
+      "volume": {
+        "status": "ok",
+        "multi_category_linked": 1096,
+        "mixed_stories": 0,
+        "cutoff": "2014-07-09T15:44:47.121Z",
+        "train_before": 11341,
+        "eval": 2836,
+        "gap": 0,
+        "text_hits": 128,
+        "story_hits": 71,
+        "direct": 186,
+        "linked": 1675,
+        "earlier_linked": 4153,
+        "crosses": 12
+      },
+      "buffer": {
+        "status": "ok",
+        "multi_category_linked": 1096,
+        "mixed_stories": 0,
+        "cutoff": "2014-07-09T15:44:47.121Z",
+        "train_before": 6118,
+        "eval": 2836,
+        "gap": 5223,
+        "text_hits": 16,
+        "story_hits": 0,
+        "direct": 16,
+        "linked": 1486,
+        "earlier_linked": 1537,
+        "crosses": 8
+      },
+      "weekend": {
+        "status": "no_eval",
+        "eval": 0,
+        "train_before": 14177,
+        "gap": 0
+      },
+      "sensitivity": {
+        "group_only": [
+          0,
+          71,
+          11,
+          233
+        ],
+        "le2": [
+          380,
+          1184,
+          2627,
+          665
+        ],
+        "le3": [
+          396,
+          1184,
+          2627,
+          668
+        ],
+        "le5": [
+          396,
+          1184,
+          2627,
+          668
+        ],
+        "le10": [
+          397,
+          1184,
+          3146,
+          794
+        ],
+        "all": [
+          398,
+          1675,
+          4153,
+          3239
+        ]
+      }
+    },
+    {
+      "monday": "2014-07-14",
+      "rows": 16164,
+      "volume": {
+        "status": "ok",
+        "multi_category_linked": 901,
+        "mixed_stories": 0,
+        "cutoff": "2014-07-18T02:09:34.355Z",
+        "train_before": 12931,
+        "eval": 3233,
+        "gap": 0,
+        "text_hits": 120,
+        "story_hits": 101,
+        "direct": 195,
+        "linked": 1512,
+        "earlier_linked": 4143,
+        "crosses": 11
+      },
+      "buffer": {
+        "status": "ok",
+        "multi_category_linked": 755,
+        "mixed_stories": 0,
+        "cutoff": "2014-07-18T02:09:34.355Z",
+        "train_before": 7405,
+        "eval": 3233,
+        "gap": 5526,
+        "text_hits": 30,
+        "story_hits": 0,
+        "direct": 30,
+        "linked": 782,
+        "earlier_linked": 1843,
+        "crosses": 4
+      },
+      "weekend": {
+        "status": "no_eval",
+        "eval": 0,
+        "train_before": 16164,
+        "gap": 0
+      },
+      "sensitivity": {
+        "group_only": [
+          0,
+          101,
+          425,
+          335
+        ],
+        "le2": [
+          336,
+          1512,
+          3806,
+          1770
+        ],
+        "le3": [
+          349,
+          1512,
+          4143,
+          3597
+        ],
+        "le5": [
+          350,
+          1512,
+          4143,
+          3597
+        ],
+        "le10": [
+          350,
+          1512,
+          4143,
+          3597
+        ],
+        "all": [
+          350,
+          1512,
+          4143,
+          3597
+        ]
+      }
+    },
+    {
+      "monday": "2014-07-21",
+      "rows": 0
+    },
+    {
+      "monday": "2014-07-28",
+      "rows": 18994,
+      "volume": {
+        "status": "ok",
+        "multi_category_linked": 878,
+        "mixed_stories": 0,
+        "cutoff": "2014-08-01T06:06:08.181Z",
+        "train_before": 15195,
+        "eval": 3799,
+        "gap": 0,
+        "text_hits": 111,
+        "story_hits": 66,
+        "direct": 176,
+        "linked": 1936,
+        "earlier_linked": 4465,
+        "crosses": 13
+      },
+      "buffer": {
+        "status": "ok",
+        "multi_category_linked": 878,
+        "mixed_stories": 0,
+        "cutoff": "2014-08-01T06:06:08.181Z",
+        "train_before": 9221,
+        "eval": 3799,
+        "gap": 5974,
+        "text_hits": 34,
+        "story_hits": 0,
+        "direct": 34,
+        "linked": 1742,
+        "earlier_linked": 2406,
+        "crosses": 10
+      },
+      "weekend": {
+        "status": "ok",
+        "multi_category_linked": 426,
+        "mixed_stories": 0,
+        "cutoff": "2014-08-02T00:00:00.000Z",
+        "train_before": 18306,
+        "eval": 688,
+        "gap": 0,
+        "text_hits": 34,
+        "story_hits": 0,
+        "direct": 34,
+        "linked": 426,
+        "earlier_linked": 1748,
+        "crosses": 1
+      },
+      "sensitivity": {
+        "group_only": [
+          0,
+          66,
+          35,
+          380
+        ],
+        "le2": [
+          432,
+          1936,
+          3668,
+          1189
+        ],
+        "le3": [
+          461,
+          1936,
+          3996,
+          1189
+        ],
+        "le5": [
+          468,
+          1936,
+          4465,
+          2174
+        ],
+        "le10": [
+          468,
+          1936,
+          4465,
+          2174
+        ],
+        "all": [
+          468,
+          1936,
+          4465,
+          2174
+        ]
+      }
+    },
+    {
+      "monday": "2014-08-04",
+      "rows": 384,
+      "volume": {
+        "status": "ok",
+        "multi_category_linked": 0,
+        "mixed_stories": 0,
+        "cutoff": "2014-08-08T16:39:30.305Z",
+        "train_before": 307,
+        "eval": 77,
+        "gap": 0,
+        "text_hits": 0,
+        "story_hits": 42,
+        "direct": 42,
+        "linked": 42,
+        "earlier_linked": 44,
+        "crosses": 1
+      },
+      "buffer": {
+        "status": "no_train",
+        "eval": 77,
+        "train_before": 0,
+        "gap": 307
+      },
+      "weekend": {
+        "status": "no_eval",
+        "eval": 0,
+        "train_before": 384,
+        "gap": 0
+      },
+      "sensitivity": {
+        "group_only": [
+          0,
+          42,
+          44,
+          108
+        ],
+        "le2": [
+          0,
+          42,
+          44,
+          108
+        ],
+        "le3": [
+          0,
+          42,
+          44,
+          108
+        ],
+        "le5": [
+          0,
+          42,
+          44,
+          108
+        ],
+        "le10": [
+          0,
+          42,
+          44,
+          108
+        ],
+        "all": [
+          0,
+          42,
+          44,
+          108
+        ]
+      }
+    },
+    {
+      "monday": "2014-08-11",
+      "rows": 0
+    },
+    {
+      "monday": "2014-08-18",
+      "rows": 0
+    }
+  ]
+}

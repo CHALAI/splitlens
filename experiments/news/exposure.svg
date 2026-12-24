@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 302" role="img" aria-labelledby="title desc">
+<title id="title">How many later headlines connect to training?</title>
+<desc id="desc">The same evaluation rows are checked three ways. Story matches are included in direct matches, which are included in all connected rows.</desc>
+<rect width="820" height="302" rx="12" fill="#f5f8fa"/>
+<g font-family="system-ui,sans-serif" fill="#152c3d">
+<text x="26" y="36" font-weight="bold" font-size="21">How many later headlines connect to training?</text>
+<text x="26" y="64" font-size="15">82,504 evaluation rows across 21 weekly splits · UCI News Aggregator</text>
+<text x="26" y="113" font-size="16">Same story</text>
+<rect x="264" y="96" width="360" height="22" rx="3" fill="#dee6ea"/>
+<rect x="264" y="96" width="6.10" height="22" rx="3" fill="#547797"/>
+<text x="792" y="113" font-size="16" text-anchor="end" font-weight="bold">1,399  (1.7%)</text>
+<text x="26" y="168" font-size="16">Same story or headline</text>
+<rect x="264" y="151" width="360" height="22" rx="3" fill="#dee6ea"/>
+<rect x="264" y="151" width="23.52" height="22" rx="3" fill="#167667"/>
+<text x="792" y="168" font-size="16" text-anchor="end" font-weight="bold">5,390  (6.5%)</text>
+<text x="26" y="223" font-size="16">Any path through both rules</text>
+<rect x="264" y="206" width="360" height="22" rx="3" fill="#dee6ea"/>
+<rect x="264" y="206" width="201.74" height="22" rx="3" fill="#82482f"/>
+<text x="792" y="223" font-size="16" text-anchor="end" font-weight="bold">46,235  (56.0%)</text>
+<text x="26" y="275" font-size="14">Each track spans 0–100%. The counts are nested. A connection alone cannot establish leakage.</text>
+</g></svg>
