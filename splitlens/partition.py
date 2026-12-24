@@ -18,7 +18,7 @@ from .records import DataError, _field, _objects
 
 
 class NoSplitError(ValueError):
-    """The enabled overlap rules connect every input row."""
+    """The requested rules leave no nonempty train/evaluation split."""
 
 
 def _ratio(value, name, allow_one=False):
@@ -36,6 +36,16 @@ def _seed(value):
     return value
 
 
+def _validate_checks(options, *extra_fields):
+    fields = [options.text, *extra_fields]
+    fields.extend(x for x in (options.identifier, options.group, options.label) if x is not None)
+    if any(not isinstance(f, str) or not f.strip() for f in fields) or len(set(fields)) < len(fields):
+        raise ValueError("Choose distinct, nonempty field names.")
+    if type(options.min_chars) is not int or options.min_chars < 3 or type(options.exact_only) is not bool:
+        raise ValueError("Use an integer minimum length of at least 3 and a Boolean exact_only.")
+    return _ratio(options.threshold, "threshold", allow_one=True)
+
+
 @dataclass(frozen=True, slots=True)
 class PartitionOptions:
     text: str = "text"
@@ -49,17 +59,12 @@ class PartitionOptions:
     seed: int = 73129
 
     def __post_init__(self):
-        fields = [self.text] + [x for x in (self.identifier, self.group, self.label) if x is not None]
-        if any(not isinstance(f, str) or not f.strip() for f in fields) or len(set(fields)) < len(fields):
-            raise ValueError("Choose distinct, nonempty field names.")
-        if type(self.min_chars) is not int or self.min_chars < 3 or type(self.exact_only) is not bool:
-            raise ValueError("Use an integer minimum length of at least 3 and a Boolean exact_only.")
-        object.__setattr__(self, "threshold", _ratio(self.threshold, "threshold", allow_one=True))
+        object.__setattr__(self, "threshold", _validate_checks(self))
         object.__setattr__(self, "eval_fraction", _ratio(self.eval_fraction, "evaluation fraction"))
         _seed(self.seed)
 
 
-def _read(path, options, digest):
+def _read(path, options, digest, observer=None):
     number = 1
     try:
         with path.open(encoding="utf-8-sig", newline="") as file:
@@ -69,9 +74,12 @@ def _read(path, options, digest):
                 label = _field(row, options.label, "label")
                 if options.label and not label:
                     raise DataError("empty selected label")
-                yield (normalize(_field(row, options.text, "text")),
-                       _field(row, options.identifier, "ID"),
-                       _field(row, options.group, "group"), label)
+                text = normalize(_field(row, options.text, "text"))
+                identifier = _field(row, options.identifier, "ID")
+                group = _field(row, options.group, "group")
+                if observer is not None:
+                    observer.record(number, row, text, identifier, group)
+                yield text, identifier, group, label
                 number += 1
     except DataError as exc:
         raise DataError(f"Input record {number}: {exc}") from None
@@ -83,6 +91,17 @@ def _read(path, options, digest):
         raise DataError("Input nesting exceeds supported depth.") from None
     except OSError as exc:
         raise DataError(f"Cannot read partition input ({exc.strerror}).") from None
+
+
+def _checks(options):
+    checks = ["exact"]
+    if not options.exact_only:
+        checks.append("near")
+    if options.identifier:
+        checks.append("id")
+    if options.group:
+        checks.append("group")
+    return checks
 
 
 class _Forest:
@@ -266,13 +285,6 @@ class PreparedPartition:
                        components=self._support[c]) for c, t in totals.items()]
         tv = (sum(abs(n * counts[c] - t * size) for c, t in totals.items())
               / (2 * size * (n - size))) if totals else None
-        checks = ["exact"]
-        if not opts.exact_only:
-            checks.append("near")
-        if opts.identifier:
-            checks.append("id")
-        if opts.group:
-            checks.append("group")
         summary = dict(rows=n, train=n - size, eval=size, target_eval=self._target,
                        eval_fraction=size / n, components=len(components),
                        largest_component=max(self._pools), linked_rows=n - len(self._pools.get(1, [])),
@@ -280,7 +292,7 @@ class PreparedPartition:
         summary["links"] = summary["links"].copy()
         return dict(format="splitlens/partition-v1", splitlens_version=__version__,
                     input_id=self._input_id,
-                    settings=dict(checks=checks, threshold=float(opts.threshold),
+                    settings=dict(checks=_checks(opts), threshold=float(opts.threshold),
                                   min_chars=opts.min_chars, eval_fraction=float(opts.eval_fraction),
                                   seed=seed, unicode_version=unicodedata.unidata_version),
                     summary=summary, warnings=_warnings(summary, labels), labels=labels,
@@ -323,14 +335,15 @@ def _warnings(summary, labels):
     return warnings
 
 
-def prepare(path: Path, options: PartitionOptions = PartitionOptions()) -> PreparedPartition:
-    """Discover all protected links once, retaining only the witness forest."""
+def _overlap_graph(path, options, observer=None):
+    """Share the complete join. Observers see rows and near pairs before tree reduction."""
     digest = hashlib.sha256()
     keys = {"exact": {}, "id": {}, "group": {}}
     forest = _Forest()
     labels, codes = [], {}
     stats = dict(empty_text=0, empty_id=0, empty_group=0, short_text=0)
-    for i, (text, identifier, group, label) in enumerate(_read(Path(path), options, digest), 1):
+    rows = _read(Path(path), options, digest, observer)
+    for i, (text, identifier, group, label) in enumerate(rows, 1):
         forest.parent.append(-1)
         labels.append(codes.setdefault(label, f"L{len(codes) + 1}") if label else None)
         stats["empty_text"] += not text
@@ -352,13 +365,21 @@ def prepare(path: Path, options: PartitionOptions = PartitionOptions()) -> Prepa
             if len(text) >= options.min_chars:
                 for hit in index.find(text):
                     if first < hit.first:
+                        if observer is not None:
+                            observer.near(text, hit)
                         forest.link(first, hit.first, "near", hit)
     groups = forest.components()
-    if len(groups) < 2:
-        raise NoSplitError("All rows form one connected component. No nonempty protected split exists.")
     stats.update(links=forest.counts, near_comparisons=index.comparisons if index else 0,
                  pruned_by_signature=index.pruned if index else 0)
-    return PreparedPartition(options, digest.hexdigest(), groups, labels, stats)
+    return digest.hexdigest(), groups, labels, stats
+
+
+def prepare(path: Path, options: PartitionOptions = PartitionOptions()) -> PreparedPartition:
+    """Discover all protected links once, retaining only the witness forest."""
+    input_id, groups, labels, stats = _overlap_graph(path, options)
+    if len(groups) < 2:
+        raise NoSplitError("All rows form one connected component. No nonempty protected split exists.")
+    return PreparedPartition(options, input_id, groups, labels, stats)
 
 
 def partition(path: Path, options: PartitionOptions = PartitionOptions()) -> dict:

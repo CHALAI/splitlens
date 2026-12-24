@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "splitlens"
-version = "0.3.0"
+version = "0.4.0"
 description = "Build and audit training and evaluation text splits offline."
 readme = "README.md"
 license = {text = "MIT"}
@@ -19,4 +19,4 @@ splitlens = "splitlens.cli:main"
 packages = ["splitlens"]
 
 [tool.setuptools.package-data]
-splitlens = ["report.html", "partition.html"]
+splitlens = ["report.html", "partition.html", "temporal.html"]
