@@ -29,7 +29,9 @@ def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="splitlens", description="Audit train/eval overlap locally in UTF-8 CSV or JSONL.",
         epilog="Build a grouped split with splitlens partition --help, a future holdout "
-               "with splitlens temporal --help, or replay either with splitlens verify --help."
+               "with splitlens temporal --help, or replay either with splitlens verify --help. "
+               "Compare text rules with splitlens bridges --help and rank individual texts "
+               "with splitlens impact --help."
     )
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     parser.add_argument("--train", required=True, type=Path, help="training input")
@@ -101,6 +103,12 @@ def _write(path: Path, content: str | Iterable[str]) -> None:
 
 def main(argv=None) -> int:
     argv = sys.argv[1:] if argv is None else argv
+    if argv and argv[0] == "impact":
+        from .impact import main as impact_main
+        return impact_main(argv[1:])
+    if argv and argv[0] == "bridges":
+        from .bridges import main as bridges_main
+        return bridges_main(argv[1:])
     if argv and argv[0] in ("partition", "temporal", "verify"):
         from .partition_cli import run
         return run(argv[0], argv[1:])

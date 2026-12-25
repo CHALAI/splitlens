@@ -39,13 +39,27 @@ class _Index:
         self.empty_text += not text
         # Nonempty keys are strings, so integer row numbers cannot collide.
         node = self.groups.setdefault(group or number, len(self.groups) + 1)
-        self.times[node].append(instant)
+        self.observe(number, node, instant, row)
         if text:
             # Most texts occur in one group. Allocate a witness map only
             # when a second distinct group actually uses this text.
             first, row_number = self.first.setdefault(text, (node, number))
             if first != node:
                 self.bridges.setdefault(text, {first: row_number}).setdefault(node, number)
+
+    def observe(self, number, node, instant, row):
+        self.times[node].append(instant)
+
+
+def _read_index(path, options, index):
+    digest = hashlib.sha256()
+    for _ in _read(Path(path), options, digest, index):
+        pass
+    if index.rows < 2:
+        raise ValueError("A split needs at least two input rows.")
+    index.first.clear()
+    index.groups.clear()
+    return digest.hexdigest()
 
 
 def _policies(times, links):
@@ -104,16 +118,10 @@ def bridge_sweep(path: Path, *, time: str, group: str, cutoffs, text: str = "tex
     if not options:
         raise ValueError("Supply at least one cutoff.")
     windows = [opt.boundaries() for opt in options]
-    digest = hashlib.sha256()
     index = _Index(time)
-    for _ in _read(Path(path), options[0], digest, index):
-        pass
-    if index.rows < 2:
-        raise ValueError("A split needs at least two input rows.")
+    input_id = _read_index(path, options[0], index)
     links = sorted(index.bridges.values(), key=len)
-    index.first.clear()
     index.bridges.clear()
-    index.groups.clear()
     # Stable ties use the first source occurrence. Each witness represents
     # a different original group, even when a group repeats the text.
     top = sorted(links, key=lambda m: (-len(m), next(iter(m.values()))))[:10]
@@ -125,7 +133,7 @@ def bridge_sweep(path: Path, *, time: str, group: str, cutoffs, text: str = "tex
                        bridge_texts=len(links))
         examples = [dict(groups=len(m), rows=list(m.values())[:8]) for m in top]
         reports.append(dict(format="splitlens/bridges-v1", splitlens_version=__version__,
-                            input_id=digest.hexdigest(), settings=settings, summary=summary,
+                            input_id=input_id, settings=settings, summary=summary,
                             policies=[], top_bridges=examples))
     for stats, components in _policies(index.times, links):
         for report, window in zip(reports, windows):
@@ -151,7 +159,8 @@ def _name(policy):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False,
+                                     epilog="Rank individual texts with splitlens impact --help.")
     parser.add_argument("--input", type=Path, required=True, help="CSV or JSONL source")
     parser.add_argument("--time", required=True, help="date or timestamp field")
     parser.add_argument("--group", required=True, help="group field")
