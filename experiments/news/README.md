@@ -1,5 +1,7 @@
 # How much overlap survives a time split?
 
+[Follow-up study — Which headline should a reviewer check first?](review_budget.md)
+
 In a weekly news evaluation, **6.5%** of later headlines directly matched training by story ID or normalized title. Following chains of those same two kinds of links raised the count to **56.0%**. Before excluding half your data, check which definition of overlap fits the prediction task.
 
 ![Same story 1.7 percent, same story or headline 6.5 percent, any connected path 56.0 percent](exposure.svg)
