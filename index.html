@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gkSQvTySTWBRFdEB9kDkrzGeTvqrXMHkFWSBa3pw2Sw=' 'sha256-oJeBOSeSPdWYbajcccJZMVquXMCqTlUDsbLyC2fWzL0=' 'sha256-lnFdBqO+5ObLpFFiQ2dJ4eUnh6i08lImO/CntLom7kg=' 'sha256-g3OA8cTzYF9lK//ODNpiE8y0H40fw+xMZMAGfQ2Jf58='; style-src 'sha256-1pm8I4J22zG8OgsKwmjTGpcfcH5d3E3oJMQHS0V8kfI='; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gkSQvTySTWBRFdEB9kDkrzGeTvqrXMHkFWSBa3pw2Sw=' 'sha256-oJeBOSeSPdWYbajcccJZMVquXMCqTlUDsbLyC2fWzL0=' 'sha256-kNqtPPQqV9/7VdxLYex5rugQY9CrtEY1V3zNxwyxOIQ=' 'sha256-8XA2ZdbWrstFwpGVMDDi/b1Me5mY7qdXLPXrAiQVAEY=' 'sha256-JCeELhmHqk79zh3MD/ut16ZldNywRJY/+MwIlwaDkUM='; style-src 'sha256-DHLLDye22kMGBPRXyNuJ0jvvcTefwLuNxMpDorpNt/8='; img-src 'self' data:; base-uri 'none'; form-action 'none'">
   <title>SplitLens · Shared text review</title>
   <meta name="description" content="Inspect a chronological text split, follow evidence across groups and preview how ignoring shared messages changes training exposure. Runs locally.">
   <link rel="icon" href="data:,">
@@ -261,7 +261,96 @@ dialog summary{margin:15px 0}
   .edge{font-size:10px}
   .fields{grid-template-columns:minmax(0,1fr)}
 }
+
+/* Pair comparisons share the queue colors and route symbols. */
+.source:has(+ #pair-tip:not([hidden])){border-bottom-left-radius:0;border-bottom-right-radius:0;border-bottom-color:#cfe4df}
+#pair-tip{background:#e6f5f0;border:1px solid #cfe4df;border-top:0;border-radius:0 0 15px 15px;padding:9px 21px;color:#154942;font-size:14px}
+#pair-tip>.icon{color:#047564;width:21px;height:21px}
+#compare-pair{margin-left:auto;font-size:13px;min-height:32px;padding:6px 11px;background:#fff;color:var(--teal);border-color:#adcfc5;flex:none}
+#compare-pair:hover{background:#f3fcf9;border-color:#288876}
+#pair-current{margin-left:auto}
+#pair-current::after{content:"";height:13px;border-right:1px solid var(--line);margin-left:10px}
+#pair-choices .row{justify-content:space-between;margin-bottom:2px}
+#pair-choices .text{font-size:13px;min-height:26px}
+.summary{flex-wrap:wrap}
+#pair-panel{width:min(830px,96%);padding:21px 25px}
+#pair-panel h2{margin-right:auto}
+#pair-panel h3{margin:0}
+#suggested-pairs{width:auto;max-width:48%;padding:6px;font-size:13px}
+#pair-choices{margin:14px 0}
+.pair-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.pair-columns label{display:grid;gap:5px;font-size:13px;font-weight:600}
+.pair-columns select,.pair-columns textarea{width:100%;font-size:14px;font-weight:400;min-width:0;padding:8px}
+.pair-columns textarea{resize:vertical}
+#pair-panel .compare{margin-bottom:12px}
+#pair-counts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:16px 0;font-size:13px;color:#d5e7e8}
+#pair-counts div+div{border-left:1px solid #41646a;padding-left:18px}
+#pair-counts b{display:block;font-size:25px;line-height:1.1;letter-spacing:-.04em;color:white;margin-bottom:4px}
+#pair-counts div:last-child b{color:#88ebc8}
+#pair-eval{flex:none}
+#pair-evidence{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr);gap:22px}
+#pair-evidence:has(#pair-routes[hidden]){display:block}
+#pair-evidence .row,#pair-review .row{justify-content:space-between}
+#pair-evidence .text{font-size:13px}
+#pair-rows{position:relative;max-height:213px;overflow:auto;padding-top:4px}
+#pair-rows button[data-row]{display:block;width:100%;margin-bottom:5px;text-align:left;font-size:13px;font-weight:400;border-color:var(--line);line-height:1.4}
+#pair-rows button:not([data-row]){margin:2px 8px 2px 0}
+#pair-rows button[data-row]:focus-visible{outline-offset:-3px}
+#pair-rows [aria-current=true]{background:#e7f6f0;box-shadow:inset 3px 0 0 var(--teal);color:#005d50}
+#pair-rows span,#pair-rows strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pair-rows span{color:var(--muted)}
+.route{display:flex;align-items:center;min-height:36px;font-size:13px;color:var(--muted)}
+.route .node{padding-block:5px}
+.route .node b{font-size:13px;color:var(--ink)}
+.route-heading{font-size:13px;margin-top:4px}
+#route-end{color:#096957;font-size:13px;font-weight:600;padding-top:9px}
+#pair-review{border-top:1px solid var(--line);margin-top:16px;padding-top:14px}
+#pair-review .row{margin-top:12px}
+#pair-review .fine{margin:0}
+#apply-pair{flex:none}
+#search-details{margin:10px 0 0}
+#search-details summary{margin:0;font-size:13px}
+@media(max-width:815px){
+  #pair-tip{padding:9px 14px;line-height:1.35;font-size:13px}
+  #pair-tip>.icon{display:none}
+  #pair-panel{padding:16px}
+  #pair-evidence{gap:16px}
+  #pair-evidence .row{flex-wrap:wrap;gap:4px}
+  #pair-panel h3{font-size:14px}
+}
+@media(max-width:665px){
+  #pair-evidence{display:block}
+  #pair-routes{margin-top:9px}
+  #pair-rows{max-height:145px}
+  #pair-rows button[data-row]{padding:6px 8px;display:grid;grid-template-columns:minmax(0,36%) minmax(0,64%);gap:4px;align-items:center}
+  .pair-columns{gap:9px;grid-template-columns:minmax(0,1fr)}
+  .pair-columns select,.pair-columns textarea{font-size:16px}
+  #pair-review .row{align-items:flex-start}
+  #pair-counts{font-size:12px}
+  #pair-counts div+div{padding-left:8px}
+  #pair-eval{white-space:nowrap}
+}
+@media(max-width:480px){
+  #pair-panel{padding:14px 12px}
+  #pair-panel .dialog-top{flex-wrap:wrap}
+  #suggested-pairs{order:3;width:100%;max-width:none}
+  #pair-choices{margin-top:10px}
+  #pair-counts{margin:12px 0;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  #pair-counts div:nth-child(3){border-left:0;padding-left:0}
+  #pair-counts b{font-size:21px;margin-bottom:2px}
+  #pair-panel .explain{display:block}
+  #pair-eval{display:block;margin-top:4px}
+  #pair-review .row{flex-wrap:wrap}
+  #apply-pair{width:100%}
+  #pair-current{margin-left:0}
+  #pair-current::after{display:none}
+  .summary{flex-wrap:wrap}
+  .summary #stats{width:100%}
+  #compare-pair .icon{display:none}
+  #pair-tip{padding:10px 12px}
+}
 </style>
+  
   
   
   
@@ -321,6 +410,14 @@ dialog summary{margin:15px 0}
     </div>
     <button class="text" id="split" title="Edit field mapping, evaluation cutoff or gap"><svg class="icon"><use href="#switch"/></svg><span id="date"></span></button>
   </section>
+  <aside id="pair-tip" class="row" hidden>
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="3" cy="12" r="2"/><circle cx="21" cy="12" r="2"/>
+      <path d="M5 12C9 12 6 5 11 5h2c5 0 2 7 6 7M5 12c4 0 1 7 6 7h2c5 0 2-7 6-7"/>
+    </svg>
+    <span id="pair-note"></span>
+    <button id="compare-pair" aria-haspopup="dialog">Test a pair <svg class="icon"><use href="#arrow"/></svg></button>
+  </aside>
   <p id="warning" class="hint" hidden></p>
 
   <div class="workspace">
@@ -350,6 +447,7 @@ dialog summary{margin:15px 0}
       <h2 id="excerpt" dir="auto"></h2>
       <div class="summary row">
         <span id="stats"></span>
+        <button id="pair-current" class="text" aria-haspopup="dialog" hidden>Pair this text</button>
         <button id="matches" class="text">View matches <svg class="icon"><use href="#right"/></svg></button>
       </div>
 
@@ -429,6 +527,63 @@ dialog summary{margin:15px 0}
   </div>
 </footer>
 
+<dialog id="pair-panel" aria-labelledby="pair-title">
+  <div class="dialog-top row">
+    <h2 id="pair-title">Test a pair</h2>
+    <select aria-label="Pairs found in the original split" id="suggested-pairs"></select>
+    <button class="small close" aria-label="Close pair comparison"><svg class="icon"><use href="#close"/></svg></button>
+  </div>
+  <div class="pair-columns" id="pair-choices">
+    <div>
+      <div class="row"><label for="pair-a">First message</label><button id="view-a" class="text">Matches</button></div>
+      <select id="pair-a"></select>
+    </div>
+    <div>
+      <div class="row"><label for="pair-b">Second message</label><button id="view-b" class="text">Matches</button></div>
+      <select id="pair-b"></select>
+    </div>
+  </div>
+
+  <section class="compare" aria-live="polite">
+    <div class="row"><h3>Training rows linked to evaluation</h3><span class="badge" id="pair-gain"></span></div>
+    <div id="pair-counts"></div>
+    <div class="explain row"><span id="pair-change"></span><span id="pair-eval"></span></div>
+  </section>
+  <p id="other-ignores" class="fine" hidden></p>
+
+  <div id="pair-evidence">
+    <section class="affected">
+      <div class="row"><h3 id="affected-title">Affected training rows</h3><button class="text" id="all-affected">Inspect all</button></div>
+      <div id="pair-rows"></div>
+    </section>
+    <section id="pair-routes" aria-labelledby="routes-title">
+      <div class="row"><h3 id="routes-title">Routes to evaluation</h3><button class="text" id="route-base">Path with both</button></div>
+      <div class="row route-heading"><strong id="heading-a"></strong><button class="text" id="route-a">Inspect path</button></div>
+      <div class="route" id="chain-a"></div>
+      <div class="row route-heading"><strong id="heading-b"></strong><button class="text" id="route-b">Inspect path</button></div>
+      <div class="route" id="chain-b"></div>
+      <div id="route-end"></div>
+      <button id="route-both" class="text" hidden>Inspect surviving path</button>
+    </section>
+  </div>
+
+  <form id="pair-review">
+    <div class="pair-columns">
+      <label><span id="reason-title-a"></span><textarea id="reason-a" maxlength="2000" rows="2" placeholder="Reason for ignoring the first message"></textarea></label>
+      <label><span id="reason-title-b"></span><textarea id="reason-b" maxlength="2000" rows="2" placeholder="Reason for ignoring the second message"></textarea></label>
+    </div>
+    <p id="pair-error" class="error" role="alert" hidden></p>
+    <div class="row">
+      <p class="fine" id="pair-disclaimer"></p>
+      <button class="primary" id="apply-pair">Ignore both</button>
+    </div>
+  </form>
+  <details id="search-details">
+    <summary>How were pairs found?</summary>
+    <p id="pair-search"></p>
+    <p>Suggestions use the original split. Each comparison holds your other decisions fixed. Either selector can include any shared text. The number after # is its first source row.</p>
+  </details>
+</dialog>
 <dialog id="settings" aria-labelledby="settings-title">
   <div class="dialog-top row"><h2 id="settings-title">Set up your split</h2><button class="small close" aria-label="Close"><svg class="icon"><use href="#close"/></svg></button></div>
   <p>Choose UTF-8 CSV with a header or flat JSONL. Your file stays in this browser.</p>
@@ -460,7 +615,7 @@ dialog summary{margin:15px 0}
   <p>Rows link by a shared group ID or equal text after Unicode NFKC normalization, case folding and whitespace collapse. Punctuation stays. Group IDs are trimmed and case-sensitive. A blank ID gets its own group. Row numbers start at 1 in file order.</p>
   <p>Each queue score counts the training rows that lose every route to evaluation when just that text is ignored. Ties favor more groups, then the earliest row. Ignoring a text affects every occurrence. The preview includes your other applied decisions.</p>
   <h3>Try two paths</h3>
-  <p>In the sample, ignore “Please call on arrival” and apply a reason. Then inspect “Leave at reception”. The same accounts share both messages, so ignoring either one alone changes nothing. Together they disconnect three rows.</p>
+  <p>Choose <strong>Test a pair</strong> to compare the two suggested messages. In the sample, Pine and Fern share both “Please call on arrival” and “Leave at reception”. Ignoring either message alone leaves another route to evaluation. Ignoring both disconnects three training rows. Select a row to trace its paths. The comparison stays a preview until you enter both reasons and choose <strong>Ignore both</strong>.</p>
   <h3>Record your reasoning</h3>
   <p>Ignore a generic template only if it should not count as evidence for your task. Keep meaningful matches. Undecided texts stay active. Apply each decision, then export the review to resume with the same data, fields and cutoff. The optional label changes only the coverage view.</p>
   <p class="fine">Dates use UTC. New Unicode characters can differ across browser and Python versions. Large files, approximate matching and materializing a split require the Python CLI.</p>
@@ -795,8 +950,48 @@ const SplitGraph = ((input) => {
     candidates.sort((a, b) => b.impact - a.impact || b.groups - a.groups || a.id - b.id);
     const floor = trace(candidates.map(item => item.id)).count;
 
+    const bridgeIds = new Set(candidates.map(c => c.id));
+    const ignoredIds = choices => [...choices].filter(([, c]) => c.action === 'ignore').map(([id]) => id);
+
+    // Discovery is independent of the review. A bounded prefix keeps initial
+    // loading predictable even when thousands of templates have no solo effect.
+    function findPairs(limit = 20) {
+      if (!Number.isInteger(limit) || limit < 2 || limit > 64) throw new Error('Choose 2 to 64 texts.');
+      const eligible = candidates.filter(c => !c.impact);
+      const checked = eligible.slice(0, limit).map(c => c.id);
+      const matches = [];
+      for (let i = 0; i < checked.length; i++) {
+        for (let j = i + 1; j < checked.length; j++) {
+          const ids = [checked[i], checked[j]].sort((a, b) => a - b);
+          const joint = baseline.count - trace(ids).count;
+          if (joint) matches.push({ids, joint});
+        }
+      }
+      matches.sort((a, b) => b.joint - a.joint || a.ids[0] - b.ids[0] || a.ids[1] - b.ids[1]);
+      return {eligible:eligible.length, checked, matches, complete:checked.length === eligible.length};
+    }
+
+    // Each intervention changes only the given pair. Keep predecessor trees
+    // for all four states so the UI can trace the same row in each one.
+    function pair(a, b, choices = new Map()) {
+      if (a === b || !bridgeIds.has(a) || !bridgeIds.has(b)) throw new Error('Choose two different shared texts.');
+      const others = ignoredIds(choices).filter(id => id !== a && id !== b);
+      const base = others.length ? trace(others) : baseline;
+      const first = trace([...others, a]), second = trace([...others, b]);
+      const both = trace([...others, a, b]);
+      const individual = [base.count - first.count, base.count - second.count];
+      const joint = base.count - both.count;
+      const changed = train.filter(id => base.next[id] && !both.next[id]);
+      const jointOnly = changed.filter(id => first.next[id] && second.next[id]);
+      const overlap = changed.filter(id => !first.next[id] && !second.next[id]);
+      const exposed = [others.length ? trace(others, true).count : baseline.exposed,
+        trace([...others, a, b], true).count];
+      return {ids:[a, b], others, base, first, second, both, individual, joint, changed,
+        jointOnly, overlap, exposed, interaction:joint - individual[0] - individual[1]};
+    }
+
     function scenario(choices, selected) {
-      const ignored = [...choices].filter(([, c]) => c.action === 'ignore').map(([id]) => id);
+      const ignored = ignoredIds(choices);
       const excluding = ignored.filter(id => id !== selected);
       const withLink = excluding.length ? trace(excluding) : baseline;
       const without = selected ? trace([...excluding, selected]) : withLink;
@@ -818,7 +1013,7 @@ const SplitGraph = ((input) => {
       }
       return {withLink, without, applied, exposed, changed, ignored, coverage: [...coverage.values()]};
     }
-    return {rows, train, evaluation, candidates, baseline, floor, scenario, emptyGroup, emptyText,
+    return {rows, train, evaluation, candidates, baseline, floor, scenario, pair, findPairs, emptyGroup, emptyText,
       settings: {time, group, text, cutoff, gap_days}};
   }
 
@@ -868,6 +1063,196 @@ const SplitGraph = ((input) => {
 })(typeof module !== 'undefined' ? require('./input.js') : SplitInput);
 
 if (typeof module !== 'undefined') module.exports = SplitGraph;
+</script>
+<script>'use strict';
+/* Pair previews never mutate the review. The host applies both decisions in a
+ * single step only after both reasons pass the same validation as one text. */
+function pairReview({$, el, set, error, short, units, inspect, drawRoute, readout, current, apply}) {
+  const panel = $('pair-panel'), suggestions = $('suggested-pairs');
+  const selectors = [$('pair-a'), $('pair-b')], inputs = [$('reason-a'), $('reason-b')];
+  let graph, search, test, drafts, prior;
+  const members = id => graph.candidates.find(c => c.id === id).members;
+  const records = ids => ids.map(id => ({row:graph.rows[id]}));
+  const state = id => current().choices.get(id);
+
+  function load(data) {
+    graph = data;
+    $('pair-tip').hidden = $('pair-current').hidden = graph.candidates.length < 2;
+    for (const select of selectors) select.replaceChildren();
+    if (graph.candidates.length < 2) return;
+    search = graph.findPairs();
+    const best = search.matches[0];
+    if (best) {
+      const [a, b] = best.ids;
+      set('pair-note', `In the original split, #${a} and #${b} score 0 alone. Ignoring both disconnects ${units(best.joint, 'training row')}.`);
+    } else {
+      set('pair-note', 'Compare two messages to see how their paths to evaluation interact.');
+    }
+    const count = search.checked.length;
+    if (!search.complete) $('pair-note').append(` Checked the first ${count} of ${search.eligible} zero-impact texts.`);
+    const scanned = search.complete ? `all ${count}` : `the first ${count} of ${search.eligible}`;
+    set('pair-search', `Checked ${count * (count - 1) / 2} pairs among ${scanned} zero-impact texts in queue order. ` +
+      `Found ${units(search.matches.length, 'pair')} with a combined effect on training rows. ` +
+      'Suggestions rank by rows disconnected, then by source ID. A manual comparison can test any two messages.');
+    suggestions.replaceChildren(new Option('Choose a suggestion', ''));
+    for (const [index, match] of search.matches.entries()) {
+      suggestions.add(new Option('#' + match.ids.join(' + #') + ' · ' + units(match.joint, 'row'), index));
+    }
+    suggestions.hidden = !search.matches.length;
+    $('search-details').open = false;
+  }
+
+  function open(item) {
+    const match = search.matches.find(m => !item || m.ids.includes(item.id));
+    const a = item?.id || match?.ids[0] || graph.candidates[0].id;
+    const b = match?.ids.find(id => id !== a) || graph.candidates.find(c => c.id !== a).id;
+    for (const select of selectors) {
+      if (!select.length) select.replaceChildren(...graph.candidates.map(({id}) =>
+        new Option('#' + id + ' · ' + short(graph.rows[id].raw, 100), id)));
+    }
+    drafts = new Map();
+    panel.showModal();
+    compare(a, b);
+    panel.scrollTop = 0;
+  }
+
+  function compare(a, b) {
+    test = graph.pair(a, b, current().choices);
+    const index = search.matches.findIndex(m => m.ids.includes(a) && m.ids.includes(b));
+    suggestions.value = index < 0 ? '' : String(index);
+    suggestions.hidden = !search.matches.length || search.matches.length === 1 && index === 0;
+    const {others, base, first, second, both, exposed, joint, jointOnly, overlap} = test;
+    error('pair-error');
+    const counts = $('pair-counts');
+    counts.replaceChildren();
+    readout(counts, 'Keep both', base.count);
+    readout(counts, 'Ignore #' + a, first.count);
+    readout(counts, 'Ignore #' + b, second.count);
+    readout(counts, 'Ignore both', both.count);
+    set('pair-gain', joint ? joint + ' fewer' : 'No change');
+    $('pair-gain').classList.toggle('flat', !joint);
+    const impact = [];
+    if (jointOnly.length) impact.push(units(jointOnly.length, 'row') + (jointOnly.length === 1 ? ' stays' : ' stay') + ' linked unless both messages are ignored.');
+    if (overlap.length) impact.push('Ignoring either message alone disconnects the same ' + units(overlap.length, 'row') + '.');
+    if (!impact.length) impact.push(joint ? 'The individual effects add up.' : 'No training rows disconnect.');
+    set('pair-change', impact.join(' '));
+    set('pair-eval', 'Eval linked ' + exposed.join(' → '));
+    $('other-ignores').hidden = !others.length;
+    set('other-ignores', units(others.length, 'other text') + (others.length === 1 ? ' stays' : ' stay') + ' ignored in all four cases.');
+    for (const [i, id] of test.ids.entries()) {
+      selectors[i].value = String(id);
+      $(i ? 'view-b' : 'view-a').setAttribute('aria-label', 'Matches for #' + id);
+      const saved = state(id);
+      const caption = saved ? (saved.action === 'keep' ? 'kept' : 'ignored') : 'undecided';
+      set('reason-title-' + (i ? 'b' : 'a'), `Reason for #${id} · ${caption}`);
+      inputs[i].value = drafts.get(id) ?? (saved?.action === 'ignore' ? saved.reason : '');
+    }
+    const kept = test.ids.filter(id => state(id)?.action === 'keep');
+    const already = test.ids.every(id => state(id)?.action === 'ignore');
+    set('apply-pair', already ? 'Update reasons' : 'Ignore both');
+    set('pair-disclaimer', kept.length ? 'Applying replaces the keep decision for #' + kept.join(' and #') + '.' :
+      already ? 'Both messages are already ignored. You can edit the reasons here.' :
+        'Preview only. Enter both reasons to apply. All source rows stay in place.');
+    prior = null;
+    affected();
+  }
+
+  function affected() {
+    const list = $('pair-rows'), changed = test.changed;
+    list.replaceChildren();
+    set('affected-title', 'Affected training rows (' + changed.length + ')');
+    $('all-affected').hidden = !changed.length;
+    $('pair-routes').hidden = !changed.length;
+    if (!changed.length) {
+      // If a third path keeps the same groups connected, let the reviewer
+      // follow it even though neither of the selected texts can break it.
+      const touched = new Set(test.ids.flatMap(members).map(id => graph.rows[id].group).filter(g => g >= 0));
+      const survivor = graph.train.find(id => test.both.next[id] && touched.has(graph.rows[id].group));
+      list.append(el('p', survivor ? `Row #${survivor} belongs to a group that uses one of these messages. It still reaches evaluation after both are ignored.` :
+        'No training row loses its last path. Inspect where these messages occur or choose another pair.'));
+      if (survivor) {
+        $('pair-routes').hidden = false;
+        routes(survivor);
+      }
+      return;
+    }
+    const rows = changed.map(id => {
+      const row = graph.rows[id];
+      const button = el('button');
+      const name = el('strong', '#' + id + ' · ' + short(row.key || '(no group)', 42));
+      const description = el('span', short(row.raw || '(blank text)', 90));
+      description.dir = 'auto';
+      button.append(name, description);
+      button.dataset.row = id;
+      button.onclick = () => routes(id, button);
+      return button;
+    });
+    list.replaceChildren(...rows);
+    const witness = test.jointOnly[0] || changed[0];
+    const button = rows[changed.indexOf(witness)];
+    routes(witness, button);
+    list.scrollTop = button.offsetTop;
+  }
+
+  function routes(id, button) {
+    if (prior) prior.removeAttribute('aria-current');
+    button?.setAttribute('aria-current', 'true');
+    prior = button;
+    set('routes-title', 'Paths from row #' + id);
+    const [a,b] = test.ids;
+    $('route-base').onclick = () => inspect('Keep both', 'One path from this training row to evaluation.',
+      SplitGraph.path(graph, test.base, id));
+    function show(key, ignored, trace) {
+      const chain = $('chain-' + key), route = $('route-' + key);
+      const path = SplitGraph.path(graph, trace, id);
+      set('heading-' + key, 'Ignore #' + ignored + ' only');
+      route.setAttribute('aria-label', 'Inspect path ignoring #' + ignored);
+      chain.replaceChildren();
+      route.hidden = !path.length;
+      if (path.length) {
+        drawRoute(chain, path);
+        route.onclick = () => inspect('Ignore #' + ignored + ' only', 'A path still reaches evaluation.', path);
+      } else chain.append(el('span', 'No route to evaluation.'));
+    }
+    show('a', a, test.first);
+    show('b', b, test.second);
+    const surviving = SplitGraph.path(graph, test.both, id);
+    set('route-end', surviving.length ? 'Ignore both · Still linked' : 'Ignore both · No route to evaluation');
+    $('route-both').hidden = !surviving.length;
+    $('route-both').onclick = () => inspect('Ignore both', 'A third route keeps this row linked.', surviving);
+  }
+
+  $('compare-pair').onclick = () => open();
+  $('pair-current').onclick = () => open(current().selected);
+  $('all-affected').onclick = () => inspect('Affected training rows', 'These rows lose every route when both texts are ignored.', records(test.changed));
+  suggestions.onchange = () => {
+    if (suggestions.value) compare(...search.matches[Number(suggestions.value)].ids);
+  };
+  for (const [i, select] of selectors.entries()) {
+    select.onchange = () => {
+      const ids = selectors.map(s => Number(s.value));
+      if (ids[0] === ids[1]) ids[1-i] = test.ids[i];
+      compare(...ids);
+    };
+    inputs[i].oninput = () => drafts.set(test.ids[i], inputs[i].value);
+    $(i ? 'view-b' : 'view-a').onclick = () => {
+      const id = test.ids[i];
+      inspect('Matches for #' + id, 'All occurrences of this normalized text.', records(members(id)));
+    };
+  }
+  $('pair-review').onsubmit = event => {
+    event.preventDefault();
+    const reasons = inputs.map(node => node.value);
+    const missing = reasons.findIndex(reason => !SplitGraph.reasonValid(reason));
+    if (missing >= 0) {
+      error('pair-error', 'Enter a reason for #' + test.ids[missing] + ' (up to 2,000 characters).');
+      inputs[missing].focus();
+      return;
+    }
+    if (apply(test.ids, reasons)) panel.close();
+  };
+  return {load};
+}
 </script>
 <script>(() => {
   'use strict';
@@ -979,6 +1364,9 @@ if (typeof module !== 'undefined') module.exports = SplitGraph;
       chain.append(el('p', 'No training row loses its last path to evaluation. Inspect the matches or trace another training row.'));
       return;
     }
+    drawRoute(chain, path);
+  }
+  function drawRoute(chain, path) {
     const nodes = path.length <= 3 ? path : [path[0], path[1], path[path.length - 1]];
     for (const {row, link} of nodes) {
       const node = el('div', undefined, 'node ' + row.split);
@@ -1016,7 +1404,7 @@ if (typeof module !== 'undefined') module.exports = SplitGraph;
     $('next').disabled = position === visible.length - 1;
     set('rank', `Text ${position + 1} of ${visible.length}`);
     set('excerpt', short(graph.rows[item.id].raw, 130));
-    set('stats', `${item.members.length} rows across ${item.groups} groups`);
+    set('stats', `#${item.id} · ${item.members.length} rows across ${item.groups} groups`);
     const {withLink, without, changed, ignored} = scenario;
     const total = graph.train.length;
     set('reduction', changed.length ? changed.length + ' fewer' : 'No change');
@@ -1047,7 +1435,7 @@ if (typeof module !== 'undefined') module.exports = SplitGraph;
       bar.value = item.impact;
       bar.setAttribute('aria-hidden', 'true');
       const outcome = action(item) === 'undecided' ? units(item.members.length, 'row') : status[action(item)];
-      const info = el('small', units(item.groups, 'group') + ' · ' + outcome);
+      const info = el('small', '#' + item.id + ' · ' + units(item.groups, 'group') + ' · ' + outcome);
       button.append(title, el('b', item.impact), info, bar);
       button.setAttribute('aria-current', String(item === selected));
       button.setAttribute('aria-label', title.textContent + ', ' + info.textContent +
@@ -1148,14 +1536,17 @@ if (typeof module !== 'undefined') module.exports = SplitGraph;
   }
   $('back').onclick = () => { page--; listRecords(); };
   $('more').onclick = () => { page++; listRecords(); };
-  $('matches').onclick = () => {
-    set('inspect-title', 'Matching source rows');
-    set('evidence-controls', 'One match for every occurrence of this normalized text.');
-    records = selected.members.map(id => ({row: graph.rows[id]}));
+  function inspect(title, description, entries) {
+    set('inspect-title', title);
+    set('evidence-controls', description);
+    records = entries;
     page = 0;
     listRecords();
     $('inspect').showModal();
-  };
+  }
+  $('matches').onclick = () => inspect('Matching source rows',
+    'One match for every occurrence of this normalized text.',
+    selected.members.map(id => ({row: graph.rows[id]})));
   $('paths').onclick = () => {
     set('inspect-title', 'Trace a training row');
     const label = el('label', 'Training row');
@@ -1186,6 +1577,18 @@ if (typeof module !== 'undefined') module.exports = SplitGraph;
     refresh();
     $('inspect').showModal();
   };
+  const pairs = pairReview({
+    $, el, set, error, short, units, inspect, drawRoute, readout,
+    current: () => ({selected, choices}),
+    apply(ids, reasons) {
+      if (dirty() && !confirm('Discard edits in the single-text review and apply this pair?')) return false;
+      ids.forEach((id, i) => choices.set(id, {action: 'ignore', reason: reasons[i]}));
+      $('filter').value = filter = 'all';
+      render(graph.candidates.find(c => c.id === ids[0]));
+      notify('Both ignored · ' + scenario.applied.count + ' of ' + graph.train.length + ' training rows linked');
+      return true;
+    }
+  });
   $('method').onclick = () => $('guide').showModal();
   for (const button of document.querySelectorAll('.close')) button.onclick = () => button.closest('dialog').close();
 
@@ -1314,6 +1717,7 @@ if (typeof module !== 'undefined') module.exports = SplitGraph;
     $('find-label').value = '';
     fields = config;
     graph = analysis;
+    pairs.load(graph);
     set('filename', file.name);
     $('filename').title = file.name;
     $('sample').hidden = file !== demo;
@@ -1334,7 +1738,10 @@ if (typeof module !== 'undefined') module.exports = SplitGraph;
   async function fingerprint(data) {
     return globalThis.crypto?.subtle ? SplitInput.digest(data) : null;
   }
-  fingerprint(demo.data).then(id => install(demo, id, demoFields, SplitGraph.build(demo.data, demoFields)))
+  fingerprint(demo.data).then(id => {
+    install(demo, id, demoFields, SplitGraph.build(demo.data, demoFields));
+    if (location.hash === '#pair') $('compare-pair').click();
+  })
     .catch(e => error('fatal', e.message));
 })();
 </script>
