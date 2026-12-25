@@ -20,7 +20,7 @@ python3 -m splitlens impact --input examples/impact/delivery.csv \
   --ignore 1 'Treat as a status template' --save-review choices.json --json scenario.json
 ```
 
-To build the site from a checkout, run `python3 scripts/build_site.py dist/site` with a fresh destination. It generates five example reports, verifies both splits and copies only the browser app, license and fictional sample. Open `dist/site/index.html` locally or serve that directory as static files.
+To build the site from a checkout, run `python3 scripts/build_site.py dist/site` with a fresh destination. It embeds the app and styles in one HTML file, generates five example reports and verifies both splits. Open `dist/site/index.html` locally or serve that directory as static files.
 
 [Open the split demo](https://github.com/CHALAI/splitlens/releases/download/v0.5.0/partition.html) · [Review existing files](https://github.com/CHALAI/splitlens/releases/download/v0.5.0/splitlens.html) · [Get the wheel](https://github.com/CHALAI/splitlens/releases/latest) · [SMS study](experiments/sms/) · [PAWS-Wiki study](experiments/README.md)
 
