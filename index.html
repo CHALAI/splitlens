@@ -4,15 +4,268 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gkSQvTySTWBRFdEB9kDkrzGeTvqrXMHkFWSBa3pw2Sw=' 'sha256-oJeBOSeSPdWYbajcccJZMVquXMCqTlUDsbLyC2fWzL0=' 'sha256-lnFdBqO+5ObLpFFiQ2dJ4eUnh6i08lImO/CntLom7kg=' 'sha256-g3OA8cTzYF9lK//ODNpiE8y0H40fw+xMZMAGfQ2Jf58='; style-src 'sha256-1pm8I4J22zG8OgsKwmjTGpcfcH5d3E3oJMQHS0V8kfI='; img-src 'self' data:; base-uri 'none'; form-action 'none'">
   <title>SplitLens · Shared text review</title>
   <meta name="description" content="Inspect a chronological text split, follow evidence across groups and preview how ignoring shared messages changes training exposure. Runs locally.">
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="style.css">
-  <script defer src="sample.js"></script>
-  <script defer src="input.js"></script>
-  <script defer src="graph.js"></script>
-  <script defer src="review.js"></script>
+  <style>:root{
+  color-scheme:light;
+  --ink:#172f36;--muted:#566b74;--teal:#006b5d;--dark:#0f383e;--line:#dce4e5;
+  --paper:#f3f6f6;--mint:#e0f5ed;--blue:#4268ad;--amber:#ac6527;
+  font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+  color:var(--ink);background:var(--paper);font-size:15px;line-height:1.45;
+  font-variant-numeric:tabular-nums;
+}
+*{box-sizing:border-box}
+body,h1,h2,h3,p,fieldset{margin:0}
+h1,h2,h3,strong,b,legend{font-weight:650}
+h1,h2,h3{line-height:1.2;letter-spacing:-.035em}
+h1{font-size:clamp(29px,3vw,39px);letter-spacing:-.05em}
+h2{font-size:20px}
+h3,legend{font-size:15px;letter-spacing:-.01em}
+p{color:var(--muted)}
+[hidden],.library{display:none!important}
+button,input,select,textarea{font:inherit;color:inherit}
+button,input,select,textarea,dialog{background:#fff}
+button,select,input,textarea{border:1px solid #cbd7d9;border-radius:8px;padding:9px 12px;min-width:0}
+button,select,input[type=file],summary{cursor:pointer}
+button,select,a,summary{font-size:14px;font-weight:600}
+button,a{display:inline-flex;align-items:center;justify-content:center;gap:7px;line-height:1.25;text-decoration:none}
+button{min-height:39px;transition:background .12s,border .12s}
+a,.text,summary{color:var(--teal)}
+a:hover,.text:hover,summary:hover{text-decoration:underline;text-underline-offset:3px}
+button:hover:not(:disabled),select:hover{border-color:#7b9b9b;background:#f9fcfc}
+button.primary{background:var(--teal);color:#fff;border-color:var(--teal);padding-inline:17px}
+button.primary:hover:not(:disabled){background:#055047}
+button.text{background:none;border:0;padding:4px 0;min-height:30px}
+button.text:hover:not(:disabled){background:none}
+button.small{padding:6px;min-height:32px}
+button:disabled{opacity:.48;cursor:default}
+:focus-visible{outline:3px solid #408ddd;outline-offset:3px}
+.icon{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.row{display:flex;align-items:center;gap:10px}
+.row>*,.workspace>*{min-width:0}
+.shell{width:min(1176px,92%);margin-inline:auto}
+header{background:#fff;border-bottom:1px solid var(--line)}
+header nav{height:70px}
+header nav.row{gap:28px}
+.logo{font-size:23px;font-weight:700;letter-spacing:-.05em;margin-right:auto}
+header .text,.navlink{color:#354e56}
+.navlink .icon{width:14px;height:14px}
+.intro{justify-content:space-between;padding:32px 0 22px}
+.intro p{margin-top:6px;font-size:16px}
+.card{background:white;border-radius:15px;border:1px solid var(--line);box-shadow:0 2px 3px #203f4510}
+.source{min-height:66px;padding:10px 22px;gap:24px;flex-wrap:wrap}
+.dataset .icon{width:20px;height:20px;color:var(--muted)}
+.dataset strong{max-width:30ch;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badge{background:#edf1f3;color:#4a6068;padding:4px 9px;border-radius:6px;font-size:12px;line-height:1.25;font-weight:600}
+#sample,.badge.ignore{background:var(--mint);color:#07624e}
+.badge.keep{background:#e6eeff;color:#2f5597}
+.counts{gap:18px;font-size:14px;border-left:1px solid var(--line);padding-left:24px;color:var(--muted)}
+.counts b{color:var(--ink)}
+.counts i{display:inline-block;width:9px;height:9px;background:var(--color);border-radius:2px;margin-right:6px}
+.train{--color:#007d6d;--bg:#e2f5ee}
+.gap{--color:var(--amber);--bg:#fff2df}
+.eval{--color:var(--blue);--bg:#e7efff}
+#split{margin-left:auto}
+.hint{padding:10px 14px;border-radius:8px;background:#fff4d6;color:#85480f;font-size:14px;margin-top:10px}
+.workspace{display:grid;grid-template-columns:40fr 60fr;align-items:start;gap:20px;margin:20px 0}
+.panel-title{justify-content:space-between}
+.queue{padding:20px 0 0;overflow:hidden}
+.queue .panel-title,.queue .desc,.colhead,.item,.progress{padding-inline:22px}
+#total{color:var(--muted);font-size:16px;margin-left:3px;letter-spacing:-.01em}
+#filter{font-size:13px;padding:7px;background-color:white}
+.desc{font-size:14px;margin:8px 0 18px;max-width:53ch}
+.colhead,.eyebrow,.record small{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
+.colhead{justify-content:space-between;background:#f7f9f9;min-height:32px;border-top:1px solid var(--line)}
+#items{max-height:451px;overflow:auto;overscroll-behavior:contain}
+#items>p{font-size:14px;padding:20px 22px}
+.item{display:grid;width:100%;justify-content:stretch;grid-template-columns:minmax(0,1fr) 56px;column-gap:14px;row-gap:4px;border:0;border-radius:0;border-top:1px solid #e5ebec;padding-block:14px;text-align:left;min-height:74px}
+.item span:first-child{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item small{font-size:13px;color:var(--muted);font-weight:400}
+.item b{justify-self:end;font-size:17px;letter-spacing:-.03em;color:#25454b}
+.item progress{height:5px}
+.item[aria-current=true],.item[aria-current=true]:hover{background:#e7f6f0;box-shadow:inset 4px 0 0 var(--teal)}
+.item[aria-current=true] span:first-child,.item[aria-current=true] b{color:#005d50}
+.item:focus-visible{outline-offset:-4px}
+.progress{padding-block:16px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+.progress span{flex:none}
+progress{appearance:none;border:0;display:block;height:6px;width:100%;border-radius:6px;background:#e1e9e9;overflow:hidden}
+progress::-webkit-progress-bar{background:#e1e9e9}
+progress::-webkit-progress-value{background:#138472;border-radius:6px}
+progress::-moz-progress-bar{background:#138472;border-radius:6px}
+.review,.empty,.coverage{padding:22px 26px}
+.review .panel-title{justify-content:start}
+.pager{margin-left:auto;gap:6px}
+#excerpt{margin:7px 0 2px;font-size:clamp(21px,2vw,26px);overflow-wrap:anywhere}
+.summary{justify-content:space-between;font-size:14px;color:var(--muted)}
+.summary button,#paths{font-size:13px;gap:2px}
+.summary .icon,#paths .icon{width:14px;height:14px}
+.compare{color:#f6fcfb;background:var(--dark);border-radius:11px;margin:14px 0 20px;padding:17px 19px}
+.compare .row,.evidence .row{justify-content:space-between}
+.compare h3{font-size:16px;font-weight:600}
+.compare .badge{background:#c0f2df;color:#0b443c;flex:none;font-size:13px}
+.compare .badge.flat{background:#365b60;color:#fff}
+.bars{display:grid;align-items:center;gap:4px 14px;grid-template-columns:auto minmax(0,1fr) auto;font-size:14px;margin:14px 0;color:#deebec}
+.bars b{font-size:17px;color:white;letter-spacing:-.02em;text-align:right}
+.strip{display:flex;gap:3px}
+.strip i{flex:1;border-radius:2px;height:18px;background:#36595e}
+#bar-with i.on{background:#ffbb7b}
+#bar-without i.on{background:#70debd}
+.explain{border-top:1px solid #35585d;padding-top:10px;font-size:13px;color:#d1e4e4}
+.explain a{color:#a9f5da;flex:none;font-size:13px}
+.evidence{margin-bottom:16px}
+#chain{margin-top:6px;display:flex;align-items:center;font-size:13px}
+#chain p{margin-bottom:6px;font-size:14px}
+.node{display:flex;flex-direction:column;align-items:center;min-width:0;flex:1;padding:8px 6px;background:var(--bg);border-radius:8px}
+.node span{font-size:12px;color:var(--color);font-weight:650}
+.node b{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
+.edge{position:relative;flex:0 0 16%;text-align:center;line-height:1.2;color:var(--muted);font-size:12px}
+.edge::after{content:"";display:block;margin:5px 0 8px;height:1px;background:#afc3c5}
+.edge::before{content:"";position:absolute;right:1px;bottom:5px;width:6px;height:6px;border-top:1px solid #729497;border-right:1px solid #729497;transform:rotate(45deg)}
+#decision{border-top:1px solid var(--line);padding-top:17px}
+fieldset,legend{padding:0;border:0;min-width:0}
+.radios{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:10px 0}
+.radios label{display:flex;align-items:center;justify-content:center;gap:7px;border:1px solid #d2dede;border-radius:8px;cursor:pointer;min-height:39px;font-size:14px;font-weight:500}
+.radios label:has(input:checked){background:#ecf8f3;color:#055f54;border-color:#3d9685}
+.radios input{accent-color:var(--teal);margin:0}
+.note{align-items:stretch}
+.note textarea{font-size:14px;resize:vertical;flex:1;line-height:1.4;min-height:43px;padding:8px 11px}
+.note textarea::placeholder{color:#67787f}
+.note button{min-width:95px}
+.fine,.private,.credits,.error{font-size:13px}
+.fine,.error{margin-top:10px}
+.error{background:#fff0eb;color:#933b23;padding:10px;border-radius:8px}
+#result{justify-content:space-between;gap:20px;display:grid;grid-template-columns:repeat(4,1fr);margin:16px 0}
+#result div{border-left:3px solid #a7ddcb;padding-left:14px;color:var(--muted);font-size:14px}
+#result b{display:block;color:var(--ink);font-size:22px;letter-spacing:-.04em}
+#labels{border-top:1px solid var(--line);margin-top:18px;padding-top:18px}
+#labels h3{font-size:17px;margin-bottom:5px}
+.coverage p{font-size:14px}
+#label-pager{margin-top:14px;font-size:13px;flex-wrap:wrap}
+#find-label{font-size:14px;flex:1;min-width:120px}
+.tablewrap{max-height:400px;overflow:auto;margin-top:8px}
+table{width:100%;border-collapse:collapse;text-align:right;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:9px 10px}
+th:first-child{text-align:left;max-width:16em;overflow-wrap:anywhere}
+thead th{font-weight:600;background:#f4f7f7;color:var(--muted);position:sticky;top:0}
+td.gain{color:var(--teal);background:var(--mint);font-weight:650}
+td.loss{color:#8a4319;background:#fff3e4}
+.private{justify-content:center;margin:20px auto 34px;color:var(--muted)}
+footer{background:white;border-top:1px solid var(--line);padding:26px 0}
+footer h2{font-size:17px}
+footer nav.row{gap:12px 28px;margin:18px 0 26px;flex-wrap:wrap}
+.credits{border-top:1px solid var(--line);padding-top:18px;color:var(--muted);flex-wrap:wrap}
+.credits a{margin-left:auto}
+dialog{width:min(540px,94%);color:inherit;border-radius:16px;border:1px solid var(--line);box-shadow:0 20px 80px #0b222844;padding:24px;max-height:90vh;max-height:90dvh;overscroll-behavior:contain}
+dialog::backdrop{background:#0d252db0}
+.dialog-top,.fileinfo,.pagelist{justify-content:space-between}
+dialog p,details{font-size:14px;margin:10px 0}
+dialog h3{margin-top:20px}
+#upload-data{display:block;width:100%;font-size:14px}
+.fileinfo{font-size:14px;flex-wrap:wrap;margin-top:8px;gap:14px}
+.fileinfo strong{margin-right:auto;overflow-wrap:anywhere}
+.fileinfo button{font-size:13px}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0}
+.fields label,#evidence-controls label{display:grid;gap:5px;font-weight:600;font-size:14px;min-width:0}
+.fields select,.fields input,dialog select{width:100%;font-weight:400}
+dialog summary{margin:15px 0}
+#run{width:100%;margin-top:8px}
+.record{overflow-wrap:anywhere;padding:13px 0;border-top:1px solid var(--line)}
+.record p{margin:2px 0}
+.record p:nth-child(3){color:var(--ink);white-space:pre-wrap}
+.record small{display:block;color:var(--teal);margin-top:8px}
+#notice{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);max-width:94%;width:max-content;background:var(--dark);padding:14px 19px;box-shadow:0 6px 20px #17383b30;color:white;border-radius:10px;font-size:14px;z-index:1}
+#notice:empty{display:none}
+@media(max-width:1000px){
+  .shell{width:95%}
+  .source{gap:14px}
+  .dataset strong{max-width:20ch}
+  .counts{gap:12px;padding-left:14px}
+  .workspace{gap:14px;grid-template-columns:38fr 62fr}
+  .review,.empty,.coverage{padding:18px}
+  .queue .panel-title,.queue .desc,.colhead,.item,.progress{padding-inline:15px}
+  .item{grid-template-columns:minmax(0,1fr) 36px;column-gap:10px}
+  .queue h2{font-size:17px}
+  .queue .panel-title{flex-wrap:wrap}
+  .intro p{font-size:14px}
+  .radios label{font-size:13px}
+}
+@media(max-width:815px){
+  .shell{width:min(620px,94%)}
+  header nav.row{gap:18px;height:60px}
+  .logo{font-size:20px;gap:8px}
+  .logo svg{width:30px;height:30px}
+  .navlink{display:none}
+  .intro{align-items:flex-start;flex-wrap:wrap;padding:20px 0 14px;gap:14px}
+  .actions{gap:8px}
+  .actions button{min-height:33px;font-size:13px;padding:7px 9px}
+  .source{gap:10px;padding:13px 15px;justify-content:space-between}
+  .dataset strong{max-width:20ch}
+  .counts{padding:0;border:none;order:3;width:100%;font-size:13px}
+  #split{font-size:13px;margin:0}
+  .workspace{grid-template-columns:minmax(0,1fr);margin:14px 0}
+  .review{grid-row:1}
+  .queue{grid-row:2}
+  .queue h2{font-size:19px}
+  .queue .desc{max-width:none}
+  .item{grid-template-columns:minmax(0,1fr) 56px}
+  .compare{padding:14px}
+  .compare h3{font-size:15px}
+  #result{grid-template-columns:repeat(2,1fr)}
+  .radios label{min-height:42px}
+  #date{overflow-wrap:anywhere}
+  .note textarea,.fields input,.fields select{font-size:16px}
+}
+@media(max-width:520px){
+  header nav.row{gap:12px}
+  header nav button.primary,header nav .text{font-size:13px}
+  header nav button.primary{padding:8px 10px;gap:5px;min-height:36px}
+  .intro p{max-width:42ch}
+  .source{gap:6px}
+  .dataset{width:100%}
+  .counts{order:0;width:auto}
+  .counts i{width:7px;height:7px;margin-right:4px}
+  .review,.empty,.coverage{padding:14px}
+  .summary,.bars{font-size:13px}
+  .summary{gap:4px;flex-wrap:wrap}
+  .bars{column-gap:8px}
+  .bars b{font-size:15px}
+  .strip{gap:2px}
+  .compare{margin:10px 0 12px;padding:12px}
+  .compare .row{gap:6px}
+  .explain,.explain a{font-size:12px}
+  .node{padding:7px 3px}
+  .node span,.edge{font-size:11px}
+  .node b{font-size:13px}
+  .radios{gap:5px}
+  .radios input{position:absolute;opacity:0}
+  .radios label:has(input:focus-visible){outline:3px solid #408ddd}
+  .radios label:has(input:checked){box-shadow:inset 0 0 0 1px var(--teal);font-weight:650}
+  .note button{min-width:auto}
+  .tablewrap table{font-size:12px}
+  th,td{padding:7px 4px}
+  dialog{padding:16px}
+  .fields{gap:10px}
+  .fields input{padding:8px}
+}
+@media(max-width:380px){
+  header nav button.primary .icon,.actions .icon{display:none}
+  .logo{font-size:18px}
+  .logo svg{width:26px}
+  header nav.row{gap:8px}
+  .review{padding:12px}
+  .pager button.small{padding:4px}
+  .radios label{font-size:12px}
+  .badge{padding:4px 6px}
+  .edge{font-size:10px}
+  .fields{grid-template-columns:minmax(0,1fr)}
+}
+</style>
+  
+  
+  
+  
 </head>
 <body>
 <svg class="library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -219,5 +472,871 @@
 </dialog>
 <input type="file" id="review-file" accept=".json" hidden>
 <div id="notice" role="status"></div>
+<script>/* Synthetic delivery tickets for the review walkthrough. */
+const exampleCSV = `date,account,text,label
+2025-06-01,Aster,Delivery status unavailable,Tracking
+2025-06-01,Aster,Check the temperature log for the vaccine shipment,Cold chain
+2025-06-02,Lark,Delivery status unavailable,Tracking
+2025-06-02,Lark,How long can my sample stay on ice?,Cold chain
+2025-06-03,Cypress,Delivery status unavailable,Tracking
+2025-06-03,Cypress,Keep these cartons refrigerated overnight,Cold chain
+2025-06-04,Maple,Driver cannot access building,Access
+2025-06-05,Maple,Try the side gate on 12th Street,Access
+2025-06-05,Elm,Driver cannot access building,Access
+2025-06-06,Elm,Could you confirm the pickup time?,Tracking
+2025-06-07,Pine,Please call on arrival,Delivery
+2025-06-07,Pine,Leave at reception,Delivery
+2025-06-08,Pine,The driver left before we could sign,Delivery
+2025-06-09,Briar,Where is the locker code?,Access
+2025-06-10,Sumac,Notification settings changed,Account
+2025-06-10,Hazel,Notification settings changed,Account
+2025-06-11,Quartz,Notification settings changed,Account
+2025-06-12,Violet,Notification settings changed,Account
+2025-06-12,Aloe,Notification settings changed,Account
+2025-06-13,Iris,Parcel returned to sender,Tracking
+2025-06-14,Cedar,DELIVERY STATUS UNAVAILABLE,Tracking
+2025-06-15,Juniper,Please update the delivery address,Delivery
+2025-06-16,Cedar,Can I add a second temperature sensor?,Cold chain
+2025-06-16,Birch,Driver cannot access building,Access
+2025-06-17,Fern,Please call on arrival,Delivery
+2025-06-18,Fern,Leave at reception,Delivery
+2025-06-19,Briar,My locker code expired,Access
+2025-06-20,Heather,Parcel returned to sender,Tracking
+`;
+
+if (typeof module !== 'undefined') module.exports = exampleCSV;
+</script>
+<script>// Local input and review-log compatibility with SplitLens's Python reader.
+const SplitInput = (() => {
+  "use strict";
+  const space = /[\p{White_Space}\u001c-\u001f]/u;
+  const invalidUnicode = /[\ud800-\udfff]/u;
+  const fail = message => { throw new Error(message); };
+
+  function trim(value) {
+    let a = 0, b = value.length;
+    while (a < b && space.test(value[a])) a++;
+    while (b > a && space.test(value[b - 1])) b--;
+    return value.slice(a, b);
+  }
+
+  function normalize(text) {
+    // Full Unicode folding uses uppercase then lowercase per scalar (no
+    // contextual final sigma), except dotless i, sharp S and Cherokee.
+    const folded = trim(text.normalize("NFKC"))
+      .replace(/[\p{White_Space}\u001c-\u001f]+/gu, " ")
+      .replace(/[^\x00-\x7f]/gu, c => {
+        if (c === "ı") return c;
+        if (c === "ẞ") return "ss";
+        if (/\p{Script=Cherokee}/u.test(c)) return c.toUpperCase();
+        return c.toUpperCase().toLowerCase();
+      });
+    return folded.replace(/[A-Z]/g, c => c.toLowerCase());
+  }
+
+  function stamp(value) {
+    const error = "Use YYYY-MM-DD or YYYY-MM-DDTHH:MM:SS[.ffffff] with Z or ±HH:MM.";
+    const match = typeof value === "string" &&
+      /^(\d{4}-\d\d-\d\d)(?:T((?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d)(?:\.(\d{1,6}))?(Z|[+-](?:[01]\d|2[0-3]):[0-5]\d))?$/.exec(value);
+    if (!match) fail(error);
+    const [, day, time = "00:00:00", fraction = "", offset = "Z"] = match;
+    // Date.parse may silently roll an impossible day into the next month.
+    const midnight = new Date(day + "T00:00:00Z");
+    if (day.startsWith("0000") || !Number.isFinite(+midnight) ||
+        midnight.toISOString().slice(0, 10) !== day) fail(error);
+    const utc = new Date(day + "T" + time + offset);
+    if (!(utc.getUTCFullYear() >= 1 && utc.getUTCFullYear() <= 9999)) fail(error);
+    return utc.toISOString().slice(0, 19) + (+fraction ? "." + fraction.padEnd(6, "0") : "") + "Z";
+  }
+
+  function json(source) {
+    let result;
+    try { result = JSON.parse(source); }
+    catch { fail("Invalid JSON."); }
+    // Revisit valid tokens before accepting JSON.parse's last-key-wins result.
+    // Inspect number literals too, so a rounded float cannot become a group ID.
+    const objects = [];
+    const tokens = /"(?:[^"\\]|\\.)*"([ \r\n\t]*:)?|[{}]|-?\d[\d.eE+-]*/g;
+    for (const [token, colon] of source.matchAll(tokens)) {
+      if (token === "{") objects.push(new Set());
+      else if (token === "}") objects.pop();
+      else if (token[0] === '"') {
+        const value = JSON.parse(colon ? token.slice(0, -colon.length) : token);
+        if (invalidUnicode.test(value)) fail("Invalid Unicode in JSON.");
+        if (colon) {
+          const keys = objects[objects.length - 1];
+          if (keys.has(value)) fail("Duplicate JSON key.");
+          keys.add(value);
+        }
+      } else if (!/^-?\d+$/.test(token) || !Number.isSafeInteger(Number(token))) {
+        fail("JSON numbers must be safe integers. Quote larger identifiers.");
+      }
+    }
+    return result;
+  }
+
+  function checkHeader(keys) {
+    if (!keys.length || keys.length > 64 || new Set(keys).size !== keys.length ||
+        keys.some(k => !trim(k) || k.length > 128)) {
+      fail("Use 1–64 unique, nonempty field names of up to 128 characters.");
+    }
+  }
+
+  function* csv(source) {
+    let i = 0, header, record = 0;
+    const newline = () => {
+      if (source[i] === "\r") i++;
+      if (source[i] === "\n") i++;
+    };
+    while (i < source.length) {
+      if (header && /[\r\n]/.test(source[i])) { newline(); continue; }
+      const fields = [];
+      const malformed = "Malformed CSV quoting at record " + (record + 1) + ".";
+      for (;;) {
+        if (fields.length >= 64) fail("More than 64 CSV columns.");
+        let field = "";
+        if (source[i] === '"') {
+          i++;
+          for (;;) {
+            const end = source.indexOf('"', i);
+            if (end < 0) fail(malformed);
+            field += source.slice(i, end);
+            i = end + 1;
+            if (source[i] !== '"') break;
+            field += '"';
+            if (field.length > 16384) fail("Field exceeds 16,384 characters.");
+            i++;
+          }
+          if (i < source.length && !/[,\r\n]/.test(source[i])) fail(malformed);
+        } else {
+          const start = i;
+          while (i < source.length && !/[,\r\n]/.test(source[i])) {
+            if (source[i++] === '"') fail(malformed);
+          }
+          field = source.slice(start, i);
+        }
+        fields.push(field);
+        if (source[i] !== ",") break;
+        i++;
+      }
+      newline();
+      if (!header) {
+        checkHeader(fields);
+        header = fields;
+      } else {
+        record++;
+        if (fields.length !== header.length) fail("Wrong column count at CSV record " + record + ".");
+        yield Object.fromEntries(header.map((key, index) => [key, fields[index]]));
+      }
+    }
+  }
+
+  function* jsonLines(source) {
+    let number = 0;
+    for (const [line] of source.matchAll(/[^\r\n]*(?:\r\n?|\n|$)/g)) {
+      number++;
+      if (!trim(line)) continue;
+      try {
+        const row = json(line);
+        if (!row || typeof row !== "object" || Array.isArray(row)) fail("Expected an object.");
+        checkHeader(Object.keys(row));
+        yield row;
+      } catch (error) { fail("Line " + number + ". " + error.message); }
+    }
+  }
+
+  function parse(source, format) {
+    if (format !== "csv" && format !== "jsonl") fail("Choose CSV or JSONL.");
+    if (invalidUnicode.test(source)) fail("Invalid Unicode input.");
+    source = source.replace(/^\ufeff/, "");
+    const rows = [];
+    for (const row of format === "csv" ? csv(source) : jsonLines(source)) {
+      if (rows.length === 5000) fail("This browser accepts up to 5,000 records.");
+      for (const value of Object.values(row)) {
+        if (value === null) continue;
+        if (typeof value === "object") fail("Use flat JSON objects.");
+        if (typeof value === "string" && value.length > 16384) fail("Field exceeds 16,384 characters.");
+      }
+      rows.push(row);
+    }
+    if (!rows.length) fail("No data records found.");
+    return rows;
+  }
+
+  function codePointOrder(a, b) {
+    for (let i = 0; i < Math.min(a.length, b.length); i++) {
+      const delta = a.codePointAt(i) - b.codePointAt(i);
+      if (delta) return delta;
+    }
+    return a.length - b.length;
+  }
+
+  async function digest(rows) {
+    if (!globalThis.crypto?.subtle) fail("Open locally or over HTTPS to fingerprint this file.");
+    // Match partition._read, including sorted numeric-looking keys, ASCII
+    // escaping per UTF-16 unit and one newline after the last record.
+    let size = 0;
+    const lines = rows.map(row => {
+      const fields = Object.keys(row).sort(codePointOrder)
+        .map(key => JSON.stringify(key) + ":" + JSON.stringify(row[key]));
+      const line = ("{" + fields.join(",") + "}\n").replace(/[\x7f-\uffff]/g,
+        c => "\\u" + c.charCodeAt(0).toString(16).padStart(4, "0"));
+      size += line.length;
+      if (size > 16 * 1024 * 1024) fail("Expanded input exceeds 16 MiB. Try shorter field names.");
+      return line;
+    });
+    const bytes = new TextEncoder().encode(lines.join(""));
+    const hash = await globalThis.crypto.subtle.digest("SHA-256", bytes);
+    return Array.from(new Uint8Array(hash), x => x.toString(16).padStart(2, "0")).join("");
+  }
+
+  return { parse, digest, json, stamp, normalize, trim };
+})();
+
+if (typeof module !== "undefined") module.exports = SplitInput;
+</script>
+<script>/* A row belongs to at most two hyperedges. Visiting each bucket once per
+ * traversal preserves every alternative path without building pairwise links. */
+const SplitGraph = ((input) => {
+  'use strict';
+
+  function build(source, fields) {
+    const {time, group, text, label, gap_days} = fields;
+    const cutoff = input.stamp(fields.cutoff);
+    const names = [time, group, text];
+    if (label) names.push(label);
+    if (names.some(n => !n || !input.trim(n)) || new Set(names).size !== names.length) {
+      throw new Error('Choose a different column for each field.');
+    }
+    if (!Number.isInteger(gap_days) || gap_days < 0 || gap_days > 3652058) {
+      throw new Error('Enter a whole number of gap days, zero or greater.');
+    }
+    // Lexicographic order works after normalizing to UTC with fixed precision.
+    const stampKey = stamp => stamp.replace(/(\.\d{6})?Z$/, (_, f) => f || '.000000');
+    const end = stampKey(cutoff);
+    const day = new Date(end.slice(0, 10));
+    day.setUTCDate(day.getUTCDate() - gap_days);
+    if (!(day.getUTCFullYear() >= 1)) throw new Error('The gap precedes year 1.');
+    const start = day.toISOString().slice(0, 10) + end.slice(10);
+    const groups = new Map(), texts = new Map(), buckets = [];
+    function join(map, key, id) {
+      if (!key) return -1;
+      if (!map.has(key)) map.set(key, buckets.push([]) - 1);
+      const index = map.get(key);
+      buckets[index].push(id);
+      return index;
+    }
+
+    const rows = [null], train = [], evaluation = [];
+    let emptyGroup = 0, emptyText = 0;
+    for (const data of source) {
+      const id = rows.length;
+      function field(name, role) {
+        if (!Object.hasOwn(data, name)) throw new Error(`Row ${id} is missing the ${role} field.`);
+        const value = data[name] ?? '';
+        if (role !== 'text' && Number.isSafeInteger(value)) return String(value);
+        if (typeof value !== 'string') throw new Error(`Invalid ${role} value in row ${id}.`);
+        return role === 'text' ? value : input.trim(value);
+      }
+      const date = field(time, 'time');
+      let when;
+      try { when = stampKey(input.stamp(date)); }
+      catch { throw new Error(`Invalid date in row ${id}. Use YYYY-MM-DD or a timestamp with seconds and a time zone.`); }
+      const raw = field(text, 'text'), normalized = input.normalize(raw);
+      const key = field(group, 'group'), tag = label ? field(label, 'label') : '';
+      if (label && !tag) throw new Error(`Missing label in row ${id}. Fill it or choose no label.`);
+      if (!key) emptyGroup++;
+      if (!normalized) emptyText++;
+      const split = when < start ? 'train' : when < end ? 'gap' : 'eval';
+      if (split === 'train') train.push(id);
+      if (split === 'eval') evaluation.push(id);
+      rows.push({id, date, split, key, tag, raw,
+        group: join(groups, key, id), text: join(texts, normalized, id)});
+    }
+    if (!train.length || !evaluation.length) throw new Error(
+      'Choose a cutoff and gap that leave at least one row in both training and evaluation.');
+
+    const candidates = [];
+    for (const index of texts.values()) {
+      const members = buckets[index];
+      if (members.length < 2) continue;
+      const distinct = new Set(members.map(id => rows[id].group < 0 ? -id : rows[id].group));
+      if (distinct.size > 1) candidates.push({id: members[0], members, groups: distinct.size});
+    }
+
+    function trace(ignored, reverse = false) {
+      const seen = new Uint8Array(buckets.length);
+      for (const id of ignored) seen[rows[id].text] = 1;
+      const next = new Int32Array(rows.length);
+      const queue = (reverse ? train : evaluation).slice();
+      for (const id of queue) next[id] = -1;
+      for (let i = 0; i < queue.length; i++) {
+        const id = queue[i], row = rows[id];
+        for (const edge of [row.group, row.text]) {
+          if (edge < 0 || seen[edge]) continue;
+          seen[edge] = 1;
+          for (const member of buckets[edge]) {
+            if (next[member]) continue;
+            next[member] = id;
+            queue.push(member);
+          }
+        }
+      }
+      let count = 0;
+      for (const id of (reverse ? evaluation : train)) if (next[id]) count++;
+      return {next, count};
+    }
+
+    const baseline = trace([]);
+    baseline.exposed = trace([], true).count;
+    for (const bridge of candidates) {
+      bridge.impact = baseline.count - trace([bridge.id]).count;
+    }
+    candidates.sort((a, b) => b.impact - a.impact || b.groups - a.groups || a.id - b.id);
+    const floor = trace(candidates.map(item => item.id)).count;
+
+    function scenario(choices, selected) {
+      const ignored = [...choices].filter(([, c]) => c.action === 'ignore').map(([id]) => id);
+      const excluding = ignored.filter(id => id !== selected);
+      const withLink = excluding.length ? trace(excluding) : baseline;
+      const without = selected ? trace([...excluding, selected]) : withLink;
+      const applied = ignored.length === excluding.length ? withLink : without;
+      const exposed = ignored.length ? trace(ignored, true).count : baseline.exposed;
+      const coverage = new Map(), changed = [];
+      for (const row of rows.slice(1)) {
+        if (!coverage.has(row.tag)) coverage.set(row.tag, {name: row.tag, total: 0,
+          baseline: 0, applied: 0, withLink: 0, without: 0, eval: 0});
+        const tag = coverage.get(row.tag);
+        if (row.split === 'eval') tag.eval++;
+        if (row.split !== 'train') continue;
+        tag.total++;
+        if (!baseline.next[row.id]) tag.baseline++;
+        if (!applied.next[row.id]) tag.applied++;
+        if (!withLink.next[row.id]) tag.withLink++;
+        if (!without.next[row.id]) tag.without++;
+        if (withLink.next[row.id] && !without.next[row.id]) changed.push(row.id);
+      }
+      return {withLink, without, applied, exposed, changed, ignored, coverage: [...coverage.values()]};
+    }
+    return {rows, train, evaluation, candidates, baseline, floor, scenario, emptyGroup, emptyText,
+      settings: {time, group, text, cutoff, gap_days}};
+  }
+
+  function path(graph, trace, id) {
+    const result = [];
+    while (id > 0 && trace.next[id]) {
+      const row = graph.rows[id], next = graph.rows[trace.next[id]];
+      const link = !next ? null : row.group >= 0 && row.group === next.group ? 'group' : 'text';
+      result.push({row, link});
+      id = trace.next[id];
+    }
+    return result;
+  }
+
+  const format = 'splitlens/impact-review-v1';
+  function reasonValid(reason) {
+    return typeof reason === 'string' && reason.length <= 2000 && input.trim(reason) &&
+      !/[\uD800-\uDFFF]/u.test(reason);
+  }
+  function readReview(data, graph, inputId) {
+    const exact = (obj, keys) => obj && typeof obj === 'object' &&
+      Object.keys(obj).length === keys.length && keys.every(k => Object.hasOwn(obj, k));
+    if (!exact(data, ['format', 'input_id', 'settings', 'choices']) ||
+        data.format !== format || !Array.isArray(data.choices)) {
+      throw new Error('Choose a SplitLens impact review JSON file.');
+    }
+    const keys = Object.keys(graph.settings);
+    if (data.input_id !== inputId || !exact(data.settings, keys) ||
+        keys.some(k => data.settings[k] !== graph.settings[k])) {
+      throw new Error('This review belongs to different data or split settings. Open the same data and settings first.');
+    }
+    const allowed = new Set(graph.candidates.map(c => c.id)), choices = new Map();
+    for (const choice of data.choices) {
+      if (!exact(choice, ['id', 'action', 'reason']) || !allowed.delete(choice.id) ||
+          !['ignore', 'keep'].includes(choice.action) || !reasonValid(choice.reason)) {
+        throw new Error('Invalid decision. Check text IDs, duplicates, actions and reasons.');
+      }
+      choices.set(choice.id, {action: choice.action, reason: choice.reason});
+    }
+    return choices;
+  }
+  function review(graph, inputId, choices) {
+    return {format, input_id: inputId, settings: graph.settings,
+      choices: [...choices].map(([id, c]) => ({id, action: c.action, reason: c.reason}))};
+  }
+  return {build, path, readReview, reasonValid, review};
+})(typeof module !== 'undefined' ? require('./input.js') : SplitInput);
+
+if (typeof module !== 'undefined') module.exports = SplitGraph;
+</script>
+<script>(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  function el(tag, text, className) {
+    const node = document.createElement(tag);
+    if (text !== undefined) node.textContent = text;
+    if (className) node.className = className;
+    return node;
+  }
+  const set = (id, value) => { $(id).textContent = value; };
+  const short = (value, limit = 84) => value.length > limit ? value.slice(0, limit - 1) + '…' : value;
+  const units = (n, word) => n + ' ' + word + (n === 1 ? '' : 's');
+  const status = {ignore: 'Ignored', keep: 'Kept', undecided: 'Undecided'};
+  const formatDay = new Intl.DateTimeFormat('en-US', {dateStyle: 'medium', timeZone: 'UTC'});
+  const demoFields = {time: 'date', group: 'account', text: 'text', label: 'label',
+    cutoff: '2025-06-16', gap_days: 2};
+  const demo = {name: 'Dispatch tickets', data: SplitInput.parse(exampleCSV, 'csv')};
+  let source, graph, fields, inputId, selected, scenario, visible;
+  let choices = new Map(), filter = 'all', timer;
+  const action = item => choices.get(item.id)?.action || 'undecided';
+  const radios = $('decision').elements.action;
+  const dirty = () => selected && (radios.value !== action(selected) ||
+    $('reason').value !== (choices.get(selected.id)?.reason || ''));
+  function error(id, message = '') {
+    $(id).hidden = !message;
+    set(id, message);
+  }
+  function notify(message) {
+    clearTimeout(timer);
+    set('notice', message);
+    timer = setTimeout(() => set('notice', ''), 4300);
+  }
+
+  // Render a small overview even for 5,000 rows. Counts remain exact.
+  function strip(id, count, total) {
+    const cells = Math.min(total, 36);
+    $(id).replaceChildren(...Array.from({length: cells}, (_, i) =>
+      el('i', undefined, i < Math.round(cells * count / total) ? 'on' : '')));
+  }
+  function readout(container, title, value) {
+    const item = el('div', title);
+    item.prepend(el('b', value));
+    container.append(item);
+  }
+
+  function coverage() {
+    const {applied, exposed, ignored} = scenario;
+    const result = $('result');
+    result.replaceChildren();
+    readout(result, 'Texts ignored', ignored.length);
+    readout(result, 'Train linked', graph.baseline.count + ' → ' + applied.count);
+    readout(result, 'Eval linked', graph.baseline.exposed + ' → ' + exposed);
+    readout(result, 'Train disconnected', graph.baseline.count - applied.count);
+    set('base-info', `Group IDs alone link ${graph.floor} of ${graph.train.length} training rows to evaluation. All ${graph.evaluation.length} evaluation rows remain fixed.`);
+    $('labels').hidden = !fields.label;
+    if (!fields.label) return;
+    labelRows();
+    const missing = scenario.coverage.filter(c => c.eval && !c.applied).length;
+    set('labels-note', missing ? `${missing} evaluation ${missing === 1 ? 'label would be' : 'labels would be'} absent from training under the applied decisions.` :
+      'Every evaluation label would still have training examples under the applied decisions.');
+  }
+
+  let first = 0;
+  function labelRows() {
+    const query = $('find-label').value.toLowerCase();
+    const matches = query ? scenario.coverage.filter(c => c.name.toLowerCase().includes(query)) : scenario.coverage;
+    const end = Math.min(first + 100, matches.length);
+    $('label-pager').hidden = scenario.coverage.length <= 100;
+    $('back-label').disabled = first === 0;
+    $('more-label').disabled = end === matches.length;
+    set('label-range', matches.length ? `${first + 1}–${end} of ${matches.length}` : 'No match');
+    $('coverage-rows').replaceChildren(...matches.slice(first, end).map(label => {
+      const tr = el('tr'), name = el('th', short(label.name));
+      name.scope = 'row';
+      name.title = label.name;
+      name.dir = 'auto';
+      tr.append(name);
+      for (const key of ['total', 'withLink', 'without', 'applied', 'eval']) {
+        const gain = key === 'without' && label.without > label.withLink;
+        const empty = key === 'applied' && !label.applied && label.eval;
+        tr.append(el('td', label[key] + (gain ? ' ↑' : ''), gain ? 'gain' : empty ? 'loss' : ''));
+      }
+      return tr;
+    }));
+  }
+  $('back-label').onclick = () => { first -= 100; labelRows(); };
+  $('more-label').onclick = () => { first += 100; labelRows(); };
+  $('find-label').oninput = () => { first = 0; labelRows(); };
+
+  function pathStart(item) {
+    // Prefer a witness changed by this decision. Otherwise show a surviving
+    // route from the same training record so the alternative is inspectable.
+    const linked = item.members.find(id => graph.rows[id].split === 'train' && scenario.withLink.next[id]);
+    const groups = new Set(item.members.map(id => graph.rows[id].group).filter(index => index >= 0));
+    return scenario.changed[0] || linked ||
+      graph.train.find(id => groups.has(graph.rows[id].group) && scenario.withLink.next[id]) ||
+      item.members.find(id => graph.rows[id].split === 'train');
+  }
+
+  function evidence() {
+    const id = pathStart(selected);
+    const alternative = id && !scenario.changed.length && scenario.without.next[id];
+    const path = SplitGraph.path(graph, alternative ? scenario.without : scenario.withLink, id);
+    set('path-title', alternative ? 'Still linked when ignored' : 'Evidence path');
+    const chain = $('chain');
+    chain.replaceChildren();
+    if (!path.length) {
+      chain.append(el('p', 'No training row loses its last path to evaluation. Inspect the matches or trace another training row.'));
+      return;
+    }
+    const nodes = path.length <= 3 ? path : [path[0], path[1], path[path.length - 1]];
+    for (const {row, link} of nodes) {
+      const node = el('div', undefined, 'node ' + row.split);
+      const name = el('b', row.key || 'No group');
+      name.dir = 'auto';
+      node.title = row.date + ' · ' + row.raw;
+      node.append(el('span', row.split[0].toUpperCase() + row.split.slice(1) + ' #' + row.id), name);
+      chain.append(node);
+      if (link) {
+        const skipped = path.length > 3 && row.id === path[1].row.id;
+        chain.append(el('span', skipped ? '+' + (path.length - 3) + ' rows' : link === 'text' ? 'Text' : 'Group', 'edge'));
+      }
+    }
+  }
+
+  function decision() {
+    const choice = choices.get(selected.id);
+    radios.value = action(selected);
+    $('reason').value = choice?.reason || '';
+    error('decision-error');
+    $('state').className = 'badge ' + action(selected);
+    set('state', status[action(selected)]);
+  }
+  function preview() {
+    const item = selected;
+    $('detail').hidden = !item;
+    $('empty').hidden = !!item;
+    if (!item) {
+      set('empty', graph.candidates.length ? 'No texts match this filter. Choose All texts to continue.' :
+        'No nonempty text appears in more than one group. Group links can still connect training to evaluation. See the counts below.');
+      return;
+    }
+    const position = visible.indexOf(item);
+    $('previous').disabled = position <= 0;
+    $('next').disabled = position === visible.length - 1;
+    set('rank', `Text ${position + 1} of ${visible.length}`);
+    set('excerpt', short(graph.rows[item.id].raw, 130));
+    set('stats', `${item.members.length} rows across ${item.groups} groups`);
+    const {withLink, without, changed, ignored} = scenario;
+    const total = graph.train.length;
+    set('reduction', changed.length ? changed.length + ' fewer' : 'No change');
+    $('reduction').classList.toggle('flat', changed.length === 0);
+    strip('bar-with', withLink.count, total);
+    strip('bar-without', without.count, total);
+    set('before', withLink.count + ' / ' + total);
+    set('after', without.count + ' / ' + total);
+    const others = ignored.filter(id => id !== item.id).length;
+    const restored = fields.label ? scenario.coverage.filter(c => !c.withLink && c.without).length : 0;
+    const hints = [];
+    if (others) hints.push(units(others, 'other text') + ' ignored');
+    if (restored) hints.push(units(restored, 'label') + ' would return after a purge');
+    if (!hints.length) hints.push('Preview only. All rows stay in the data.');
+    set('preview', hints.join(' · '));
+    evidence();
+    decision();
+  }
+
+  function queue() {
+    const list = $('items'), max = graph.candidates[0]?.impact || 1;
+    const buttons = visible.map(item => {
+      const button = el('button', undefined, 'item');
+      const title = el('span', short(graph.rows[item.id].raw, 150));
+      title.dir = 'auto';
+      const bar = el('progress');
+      bar.max = max;
+      bar.value = item.impact;
+      bar.setAttribute('aria-hidden', 'true');
+      const outcome = action(item) === 'undecided' ? units(item.members.length, 'row') : status[action(item)];
+      const info = el('small', units(item.groups, 'group') + ' · ' + outcome);
+      button.append(title, el('b', item.impact), info, bar);
+      button.setAttribute('aria-current', String(item === selected));
+      button.setAttribute('aria-label', title.textContent + ', ' + info.textContent +
+        ', ' + units(item.impact, 'training row') + ' disconnected');
+      button.addEventListener('click', () => choose(item, true));
+      return button;
+    });
+    list.replaceChildren(...buttons);
+    if (!buttons.length) list.append(el('p', graph.candidates.length ? 'No matches for this filter.' : 'No shared texts.'));
+    set('total', graph.candidates.length);
+    set('done', choices.size + ' of ' + graph.candidates.length + ' reviewed');
+    $('progress').max = graph.candidates.length || 1;
+    $('progress').value = choices.size;
+    showSelection();
+  }
+  function showSelection() {
+    const list = $('items');
+    const previous = list.querySelector('[aria-current="true"]');
+    if (previous) previous.setAttribute('aria-current','false');
+    if (selected) {
+      const button = list.children[visible.indexOf(selected)];
+      button.setAttribute('aria-current','true');
+      const bounds = list.getBoundingClientRect(), rect = button.getBoundingClientRect();
+      if (rect.top < bounds.top) list.scrollTop += rect.top - bounds.top;
+      if (rect.bottom > bounds.bottom) list.scrollTop += rect.bottom - bounds.bottom;
+    }
+  }
+
+  function render(item) {
+    visible = graph.candidates.filter(c => filter === 'all' || filter === action(c));
+    selected = visible.includes(item) ? item : visible[0];
+    scenario = graph.scenario(choices, selected?.id);
+    queue();
+    preview();
+    coverage();
+  }
+  function choose(item, fromQueue = false) {
+    if (!item || selected === item && !fromQueue) return;
+    if (selected !== item) {
+      if (dirty() && !confirm('Discard the unapplied decision?')) return;
+      selected = item;
+      scenario = graph.scenario(choices, selected.id);
+      showSelection();
+      preview();
+      coverage();
+    }
+    if (fromQueue) {
+      $('detail').tabIndex = -1;
+      $('detail').focus({preventScroll:true});
+      if (matchMedia('(max-width:815px)').matches) $('detail').scrollIntoView();
+    }
+  }
+  $('previous').onclick = () => choose(visible[visible.indexOf(selected) - 1]);
+  $('next').onclick = () => choose(visible[visible.indexOf(selected) + 1]);
+  $('filter').onchange = () => {
+    if (dirty() && !confirm('Discard the unapplied decision?')) {
+      $('filter').value = filter;
+      return;
+    }
+    filter = $('filter').value;
+    render(selected);
+  };
+  $('decision').onsubmit = event => {
+    event.preventDefault();
+    const next = radios.value;
+    const reason = $('reason').value;
+    if (next !== 'undecided' && !SplitGraph.reasonValid(reason)) {
+      error('decision-error', 'Enter a reason before applying this decision (up to 2,000 characters).');
+      $('reason').focus();
+      return;
+    }
+    if (next === 'undecided') {
+      if (reason && !confirm('Clear the reason and return this text to undecided?')) return;
+      choices.delete(selected.id);
+    } else choices.set(selected.id, {action: next, reason});
+    render(selected);
+    notify(status[next] + ' · ' + scenario.applied.count + ' of ' + graph.train.length + ' training rows linked');
+  };
+
+  // Source rows and paths are paginated separately from the compact preview.
+  let records = [], page = 0;
+  function listRecords() {
+    const start = page * 10, end = Math.min(start + 10, records.length);
+    $('records').replaceChildren(...records.slice(start, end).map(({row, link}) => {
+      const block = el('div', undefined, 'record');
+      const raw = el('p', row.raw || '(blank text)');
+      raw.dir = 'auto';
+      block.append(el('strong', '#' + row.id + ' · ' + row.split + ' · ' + row.date),
+        el('p', (row.key || '(no group)') + (row.tag ? ' / ' + row.tag : '')), raw);
+      if (link) block.append(el('small', link === 'text' ? '↓ Same normalized text' : '↓ Same group ID'));
+      return block;
+    }));
+    $('back').disabled = !page;
+    $('more').disabled = end === records.length;
+    $('back').hidden = $('more').hidden = records.length <= 10;
+    set('slice', records.length ? `${start + 1}–${end} of ${records.length}` : 'No route to evaluation.');
+    $('inspect').scrollTop = 0;
+  }
+  $('back').onclick = () => { page--; listRecords(); };
+  $('more').onclick = () => { page++; listRecords(); };
+  $('matches').onclick = () => {
+    set('inspect-title', 'Matching source rows');
+    set('evidence-controls', 'One match for every occurrence of this normalized text.');
+    records = selected.members.map(id => ({row: graph.rows[id]}));
+    page = 0;
+    listRecords();
+    $('inspect').showModal();
+  };
+  $('paths').onclick = () => {
+    set('inspect-title', 'Trace a training row');
+    const label = el('label', 'Training row');
+    const picker = el('select'), mode = el('select');
+    mode.setAttribute('aria-label', 'Text policy');
+    mode.add(new Option('With text', 'withLink'));
+    mode.add(new Option('Text ignored', 'without'));
+    for (const id of graph.train) {
+      const state = !scenario.withLink.next[id] ? 'Already separate' :
+        scenario.without.next[id] ? 'Still linked' : 'Would disconnect';
+      picker.add(new Option(`#${id} · ${short(graph.rows[id].key, 36) || '(no group)'} · ${state}`, id));
+    }
+    picker.value = String(pathStart(selected) || graph.train[0]);
+    if (!scenario.changed.length && scenario.without.next[picker.value]) mode.value = 'without';
+    label.append(picker);
+    const summary = el('p');
+    $('evidence-controls').replaceChildren(label, mode, summary);
+    function refresh() {
+      const id = Number(picker.value);
+      records = SplitGraph.path(graph, scenario[mode.value], id);
+      summary.textContent = records.length ? 'One shortest route from training to evaluation.' :
+        'No route from this row to evaluation under the selected policy.';
+      if (!records.length) records.push({row: graph.rows[id]});
+      page = 0;
+      listRecords();
+    }
+    picker.onchange = mode.onchange = refresh;
+    refresh();
+    $('inspect').showModal();
+  };
+  $('method').onclick = () => $('guide').showModal();
+  for (const button of document.querySelectorAll('.close')) button.onclick = () => button.closest('dialog').close();
+
+  function download(name, data, type) {
+    const link = el('a');
+    link.href = URL.createObjectURL(new Blob([data], {type}));
+    link.download = name;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+  }
+  async function read(file, mib) {
+    if (file.size > mib * 1024 * 1024) throw new Error(`File exceeds ${mib} MiB.`);
+    try {
+      return new TextDecoder('utf-8', {fatal:true}).decode(await file.arrayBuffer());
+    } catch { throw new Error('Could not read this file. Use UTF-8 encoding.'); }
+  }
+  $('getcsv').onclick = () => download('dispatch-tickets.csv', exampleCSV, 'text/csv');
+  $('export').onclick = () => {
+    if (dirty() && !confirm('Export applied decisions only? The current edits have not been applied.')) return;
+    download('splitlens-review.json', JSON.stringify(SplitGraph.review(graph, inputId, choices), null, 2), 'application/json');
+  };
+  $('import').onclick = () => $('review-file').click();
+  $('review-file').onchange = async event => {
+    const file = event.target.files[0];
+    if (!file) return;
+    event.target.value = '';
+    try {
+      const data = SplitInput.json(await read(file, 32));
+      const imported = SplitGraph.readReview(data, graph, inputId);
+      if ((choices.size || dirty()) && !confirm('Replace the decisions in this tab with the imported review?')) return;
+      choices = imported;
+      $('filter').value = filter = 'all';
+      render(graph.candidates.find(item => !choices.has(item.id)));
+      notify(units(choices.size, 'decision') + ' imported');
+    } catch (e) { notify(e.message); }
+  };
+
+  // Mapping is staged. A parse or validation failure never replaces an audit.
+  let pending, request = 0;
+  const keys = ['time', 'group', 'text', 'label'];
+  function suggestDate() {
+    const field = $('map-time').value;
+    const dates = [];
+    for (const row of pending.data) {
+      try { dates.push(SplitInput.stamp(SplitInput.trim(row[field])).slice(0,10)); }
+      catch { /* The analysis reports invalid rows. */ }
+    }
+    dates.sort();
+    $('cutoff').value = dates[Math.floor(dates.length * .8)] || '';
+  }
+  function setup(file, config) {
+    pending = file;
+    error('setup-error');
+    set('pending', short(file.name) + ' · ' + units(file.data.length, 'row'));
+    const names = Object.keys(file.data[0]);
+    const guesses = {
+      time: /^(date|time|timestamp|created_at|datetime)$/i,
+      group: /^(account|user|author|customer|group|story)(_?id)?$/i,
+      text: /^(text|title|body|message|headline|content)$/i,
+      label: /^(label|class|category|intent|target)$/i,
+    };
+    for (const key of keys) {
+      const select = $('map-' + key);
+      select.replaceChildren(new Option(key === 'label' ? 'No label' : 'Choose a field', ''));
+      for (const name of names) select.add(new Option(name, name));
+      select.value = config?.[key] ?? names.find(name => guesses[key].test(name)) ?? '';
+    }
+    $('gap-days').value = config?.gap_days ?? 0;
+    if (config) $('cutoff').value = config.cutoff;
+    else suggestDate();
+    $('run').disabled = false;
+  }
+  $('map-time').onchange = suggestDate;
+  $('open').onclick = $('split').onclick = () => {
+    request++;
+    $('upload-data').value = '';
+    setup(source, fields);
+    $('settings').showModal();
+  };
+  $('demo').onclick = () => {
+    request++;
+    $('upload-data').value = '';
+    setup(demo, demoFields);
+  };
+  $('upload-data').onchange = async event => {
+    const file = event.target.files[0];
+    if (!file) return;
+    const token = ++request;
+    $('run').disabled = true;
+    try {
+      const data = SplitInput.parse(await read(file, 2), file.name.split('.').pop().toLowerCase());
+      if (token === request) setup({name: file.name, data});
+    } catch (e) {
+      if (token === request) {
+        error('setup-error', e.message);
+        set('pending', 'Choose another file');
+        event.target.value = '';
+      }
+    }
+  };
+  $('config').onsubmit = async event => {
+    event.preventDefault();
+    const token = ++request;
+    const config = {cutoff: SplitInput.trim($('cutoff').value), gap_days: $('gap-days').valueAsNumber};
+    for (const key of keys) config[key] = $('map-' + key).value;
+    $('run').disabled = true;
+    error('setup-error');
+    try {
+      const id = await fingerprint(pending.data);
+      if (token !== request || !$('settings').open) return;
+      const nextGraph = SplitGraph.build(pending.data, config);
+      const same = (id ? id === inputId : pending === source) && JSON.stringify(graph.settings) === JSON.stringify(nextGraph.settings);
+      if ((dirty() || choices.size && !same) && !confirm('Continue? Changing this split clears decisions that no longer apply. Unapplied edits will be lost.')) return;
+      if (!same) choices = new Map();
+      install(pending, id, config, nextGraph);
+      $('settings').close();
+      window.scrollTo(0,0);
+    } catch (e) { error('setup-error', e.message); }
+    finally { if (token === request) $('run').disabled = false; }
+  };
+
+  function install(file, id, config, analysis) {
+    source = file;
+    inputId = id;
+    first = 0;
+    $('find-label').value = '';
+    fields = config;
+    graph = analysis;
+    set('filename', file.name);
+    $('filename').title = file.name;
+    $('sample').hidden = file !== demo;
+    $('export').disabled = $('import').disabled = !id;
+    error('fatal', id ? '' : 'Open this page locally or over HTTPS to import and export reviews.');
+    set('train', graph.train.length);
+    set('eval', graph.evaluation.length);
+    set('gap', file.data.length - graph.train.length - graph.evaluation.length);
+    const date = graph.settings.cutoff;
+    const display = date.endsWith('T00:00:00Z') ? formatDay.format(new Date(date)) : date;
+    set('date', 'Cutoff ' + display + ' · ' + config.gap_days + 'd gap');
+    error('warning', graph.emptyText || graph.emptyGroup ?
+      `Blank fields skip their own links. Empty text on ${units(graph.emptyText,'row')}, empty group on ${units(graph.emptyGroup,'row')}.` : '');
+    $('filter').value = filter = 'all';
+    render();
+  }
+
+  async function fingerprint(data) {
+    return globalThis.crypto?.subtle ? SplitInput.digest(data) : null;
+  }
+  fingerprint(demo.data).then(id => install(demo, id, demoFields, SplitGraph.build(demo.data, demoFields)))
+    .catch(e => error('fatal', e.message));
+})();
+</script>
 </body>
 </html>
