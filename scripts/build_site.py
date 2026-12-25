@@ -38,7 +38,7 @@ def write_playground(output):
 
     # Preserve classic script boundaries and run only after the DOM exists.
     scripts, hashes = [], []
-    for file in ("sample.js", "input.js", "graph.js", "review.js"):
+    for file in ("sample.js", "input.js", "graph.js", "pair.js", "review.js"):
         script = (web / file).read_text(encoding="utf-8")
         if "</script" in script.lower():
             raise ValueError(f"Unsafe script end tag in {file}")

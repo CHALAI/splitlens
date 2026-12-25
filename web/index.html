@@ -12,6 +12,7 @@
   <script defer src="sample.js"></script>
   <script defer src="input.js"></script>
   <script defer src="graph.js"></script>
+  <script defer src="pair.js"></script>
   <script defer src="review.js"></script>
 </head>
 <body>
@@ -68,6 +69,14 @@
     </div>
     <button class="text" id="split" title="Edit field mapping, evaluation cutoff or gap"><svg class="icon"><use href="#switch"/></svg><span id="date"></span></button>
   </section>
+  <aside id="pair-tip" class="row" hidden>
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="3" cy="12" r="2"/><circle cx="21" cy="12" r="2"/>
+      <path d="M5 12C9 12 6 5 11 5h2c5 0 2 7 6 7M5 12c4 0 1 7 6 7h2c5 0 2-7 6-7"/>
+    </svg>
+    <span id="pair-note"></span>
+    <button id="compare-pair" aria-haspopup="dialog">Test a pair <svg class="icon"><use href="#arrow"/></svg></button>
+  </aside>
   <p id="warning" class="hint" hidden></p>
 
   <div class="workspace">
@@ -97,6 +106,7 @@
       <h2 id="excerpt" dir="auto"></h2>
       <div class="summary row">
         <span id="stats"></span>
+        <button id="pair-current" class="text" aria-haspopup="dialog" hidden>Pair this text</button>
         <button id="matches" class="text">View matches <svg class="icon"><use href="#right"/></svg></button>
       </div>
 
@@ -176,6 +186,63 @@
   </div>
 </footer>
 
+<dialog id="pair-panel" aria-labelledby="pair-title">
+  <div class="dialog-top row">
+    <h2 id="pair-title">Test a pair</h2>
+    <select aria-label="Pairs found in the original split" id="suggested-pairs"></select>
+    <button class="small close" aria-label="Close pair comparison"><svg class="icon"><use href="#close"/></svg></button>
+  </div>
+  <div class="pair-columns" id="pair-choices">
+    <div>
+      <div class="row"><label for="pair-a">First message</label><button id="view-a" class="text">Matches</button></div>
+      <select id="pair-a"></select>
+    </div>
+    <div>
+      <div class="row"><label for="pair-b">Second message</label><button id="view-b" class="text">Matches</button></div>
+      <select id="pair-b"></select>
+    </div>
+  </div>
+
+  <section class="compare" aria-live="polite">
+    <div class="row"><h3>Training rows linked to evaluation</h3><span class="badge" id="pair-gain"></span></div>
+    <div id="pair-counts"></div>
+    <div class="explain row"><span id="pair-change"></span><span id="pair-eval"></span></div>
+  </section>
+  <p id="other-ignores" class="fine" hidden></p>
+
+  <div id="pair-evidence">
+    <section class="affected">
+      <div class="row"><h3 id="affected-title">Affected training rows</h3><button class="text" id="all-affected">Inspect all</button></div>
+      <div id="pair-rows"></div>
+    </section>
+    <section id="pair-routes" aria-labelledby="routes-title">
+      <div class="row"><h3 id="routes-title">Routes to evaluation</h3><button class="text" id="route-base">Path with both</button></div>
+      <div class="row route-heading"><strong id="heading-a"></strong><button class="text" id="route-a">Inspect path</button></div>
+      <div class="route" id="chain-a"></div>
+      <div class="row route-heading"><strong id="heading-b"></strong><button class="text" id="route-b">Inspect path</button></div>
+      <div class="route" id="chain-b"></div>
+      <div id="route-end"></div>
+      <button id="route-both" class="text" hidden>Inspect surviving path</button>
+    </section>
+  </div>
+
+  <form id="pair-review">
+    <div class="pair-columns">
+      <label><span id="reason-title-a"></span><textarea id="reason-a" maxlength="2000" rows="2" placeholder="Reason for ignoring the first message"></textarea></label>
+      <label><span id="reason-title-b"></span><textarea id="reason-b" maxlength="2000" rows="2" placeholder="Reason for ignoring the second message"></textarea></label>
+    </div>
+    <p id="pair-error" class="error" role="alert" hidden></p>
+    <div class="row">
+      <p class="fine" id="pair-disclaimer"></p>
+      <button class="primary" id="apply-pair">Ignore both</button>
+    </div>
+  </form>
+  <details id="search-details">
+    <summary>How were pairs found?</summary>
+    <p id="pair-search"></p>
+    <p>Suggestions use the original split. Each comparison holds your other decisions fixed. Either selector can include any shared text. The number after # is its first source row.</p>
+  </details>
+</dialog>
 <dialog id="settings" aria-labelledby="settings-title">
   <div class="dialog-top row"><h2 id="settings-title">Set up your split</h2><button class="small close" aria-label="Close"><svg class="icon"><use href="#close"/></svg></button></div>
   <p>Choose UTF-8 CSV with a header or flat JSONL. Your file stays in this browser.</p>
@@ -207,7 +274,7 @@
   <p>Rows link by a shared group ID or equal text after Unicode NFKC normalization, case folding and whitespace collapse. Punctuation stays. Group IDs are trimmed and case-sensitive. A blank ID gets its own group. Row numbers start at 1 in file order.</p>
   <p>Each queue score counts the training rows that lose every route to evaluation when just that text is ignored. Ties favor more groups, then the earliest row. Ignoring a text affects every occurrence. The preview includes your other applied decisions.</p>
   <h3>Try two paths</h3>
-  <p>In the sample, ignore “Please call on arrival” and apply a reason. Then inspect “Leave at reception”. The same accounts share both messages, so ignoring either one alone changes nothing. Together they disconnect three rows.</p>
+  <p>Choose <strong>Test a pair</strong> to compare the two suggested messages. In the sample, Pine and Fern share both “Please call on arrival” and “Leave at reception”. Ignoring either message alone leaves another route to evaluation. Ignoring both disconnects three training rows. Select a row to trace its paths. The comparison stays a preview until you enter both reasons and choose <strong>Ignore both</strong>.</p>
   <h3>Record your reasoning</h3>
   <p>Ignore a generic template only if it should not count as evidence for your task. Keep meaningful matches. Undecided texts stay active. Apply each decision, then export the review to resume with the same data, fields and cutoff. The optional label changes only the coverage view.</p>
   <p class="fine">Dates use UTC. New Unicode characters can differ across browser and Python versions. Large files, approximate matching and materializing a split require the Python CLI.</p>

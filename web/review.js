@@ -108,6 +108,9 @@
       chain.append(el('p', 'No training row loses its last path to evaluation. Inspect the matches or trace another training row.'));
       return;
     }
+    drawRoute(chain, path);
+  }
+  function drawRoute(chain, path) {
     const nodes = path.length <= 3 ? path : [path[0], path[1], path[path.length - 1]];
     for (const {row, link} of nodes) {
       const node = el('div', undefined, 'node ' + row.split);
@@ -145,7 +148,7 @@
     $('next').disabled = position === visible.length - 1;
     set('rank', `Text ${position + 1} of ${visible.length}`);
     set('excerpt', short(graph.rows[item.id].raw, 130));
-    set('stats', `${item.members.length} rows across ${item.groups} groups`);
+    set('stats', `#${item.id} · ${item.members.length} rows across ${item.groups} groups`);
     const {withLink, without, changed, ignored} = scenario;
     const total = graph.train.length;
     set('reduction', changed.length ? changed.length + ' fewer' : 'No change');
@@ -176,7 +179,7 @@
       bar.value = item.impact;
       bar.setAttribute('aria-hidden', 'true');
       const outcome = action(item) === 'undecided' ? units(item.members.length, 'row') : status[action(item)];
-      const info = el('small', units(item.groups, 'group') + ' · ' + outcome);
+      const info = el('small', '#' + item.id + ' · ' + units(item.groups, 'group') + ' · ' + outcome);
       button.append(title, el('b', item.impact), info, bar);
       button.setAttribute('aria-current', String(item === selected));
       button.setAttribute('aria-label', title.textContent + ', ' + info.textContent +
@@ -277,14 +280,17 @@
   }
   $('back').onclick = () => { page--; listRecords(); };
   $('more').onclick = () => { page++; listRecords(); };
-  $('matches').onclick = () => {
-    set('inspect-title', 'Matching source rows');
-    set('evidence-controls', 'One match for every occurrence of this normalized text.');
-    records = selected.members.map(id => ({row: graph.rows[id]}));
+  function inspect(title, description, entries) {
+    set('inspect-title', title);
+    set('evidence-controls', description);
+    records = entries;
     page = 0;
     listRecords();
     $('inspect').showModal();
-  };
+  }
+  $('matches').onclick = () => inspect('Matching source rows',
+    'One match for every occurrence of this normalized text.',
+    selected.members.map(id => ({row: graph.rows[id]})));
   $('paths').onclick = () => {
     set('inspect-title', 'Trace a training row');
     const label = el('label', 'Training row');
@@ -315,6 +321,18 @@
     refresh();
     $('inspect').showModal();
   };
+  const pairs = pairReview({
+    $, el, set, error, short, units, inspect, drawRoute, readout,
+    current: () => ({selected, choices}),
+    apply(ids, reasons) {
+      if (dirty() && !confirm('Discard edits in the single-text review and apply this pair?')) return false;
+      ids.forEach((id, i) => choices.set(id, {action: 'ignore', reason: reasons[i]}));
+      $('filter').value = filter = 'all';
+      render(graph.candidates.find(c => c.id === ids[0]));
+      notify('Both ignored · ' + scenario.applied.count + ' of ' + graph.train.length + ' training rows linked');
+      return true;
+    }
+  });
   $('method').onclick = () => $('guide').showModal();
   for (const button of document.querySelectorAll('.close')) button.onclick = () => button.closest('dialog').close();
 
@@ -443,6 +461,7 @@
     $('find-label').value = '';
     fields = config;
     graph = analysis;
+    pairs.load(graph);
     set('filename', file.name);
     $('filename').title = file.name;
     $('sample').hidden = file !== demo;
@@ -463,6 +482,9 @@
   async function fingerprint(data) {
     return globalThis.crypto?.subtle ? SplitInput.digest(data) : null;
   }
-  fingerprint(demo.data).then(id => install(demo, id, demoFields, SplitGraph.build(demo.data, demoFields)))
+  fingerprint(demo.data).then(id => {
+    install(demo, id, demoFields, SplitGraph.build(demo.data, demoFields));
+    if (location.hash === '#pair') $('compare-pair').click();
+  })
     .catch(e => error('fatal', e.message));
 })();

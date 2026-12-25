@@ -98,8 +98,48 @@ const SplitGraph = ((input) => {
     candidates.sort((a, b) => b.impact - a.impact || b.groups - a.groups || a.id - b.id);
     const floor = trace(candidates.map(item => item.id)).count;
 
+    const bridgeIds = new Set(candidates.map(c => c.id));
+    const ignoredIds = choices => [...choices].filter(([, c]) => c.action === 'ignore').map(([id]) => id);
+
+    // Discovery is independent of the review. A bounded prefix keeps initial
+    // loading predictable even when thousands of templates have no solo effect.
+    function findPairs(limit = 20) {
+      if (!Number.isInteger(limit) || limit < 2 || limit > 64) throw new Error('Choose 2 to 64 texts.');
+      const eligible = candidates.filter(c => !c.impact);
+      const checked = eligible.slice(0, limit).map(c => c.id);
+      const matches = [];
+      for (let i = 0; i < checked.length; i++) {
+        for (let j = i + 1; j < checked.length; j++) {
+          const ids = [checked[i], checked[j]].sort((a, b) => a - b);
+          const joint = baseline.count - trace(ids).count;
+          if (joint) matches.push({ids, joint});
+        }
+      }
+      matches.sort((a, b) => b.joint - a.joint || a.ids[0] - b.ids[0] || a.ids[1] - b.ids[1]);
+      return {eligible:eligible.length, checked, matches, complete:checked.length === eligible.length};
+    }
+
+    // Each intervention changes only the given pair. Keep predecessor trees
+    // for all four states so the UI can trace the same row in each one.
+    function pair(a, b, choices = new Map()) {
+      if (a === b || !bridgeIds.has(a) || !bridgeIds.has(b)) throw new Error('Choose two different shared texts.');
+      const others = ignoredIds(choices).filter(id => id !== a && id !== b);
+      const base = others.length ? trace(others) : baseline;
+      const first = trace([...others, a]), second = trace([...others, b]);
+      const both = trace([...others, a, b]);
+      const individual = [base.count - first.count, base.count - second.count];
+      const joint = base.count - both.count;
+      const changed = train.filter(id => base.next[id] && !both.next[id]);
+      const jointOnly = changed.filter(id => first.next[id] && second.next[id]);
+      const overlap = changed.filter(id => !first.next[id] && !second.next[id]);
+      const exposed = [others.length ? trace(others, true).count : baseline.exposed,
+        trace([...others, a, b], true).count];
+      return {ids:[a, b], others, base, first, second, both, individual, joint, changed,
+        jointOnly, overlap, exposed, interaction:joint - individual[0] - individual[1]};
+    }
+
     function scenario(choices, selected) {
-      const ignored = [...choices].filter(([, c]) => c.action === 'ignore').map(([id]) => id);
+      const ignored = ignoredIds(choices);
       const excluding = ignored.filter(id => id !== selected);
       const withLink = excluding.length ? trace(excluding) : baseline;
       const without = selected ? trace([...excluding, selected]) : withLink;
@@ -121,7 +161,7 @@ const SplitGraph = ((input) => {
       }
       return {withLink, without, applied, exposed, changed, ignored, coverage: [...coverage.values()]};
     }
-    return {rows, train, evaluation, candidates, baseline, floor, scenario, emptyGroup, emptyText,
+    return {rows, train, evaluation, candidates, baseline, floor, scenario, pair, findPairs, emptyGroup, emptyText,
       settings: {time, group, text, cutoff, gap_days}};
   }
 

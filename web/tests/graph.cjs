@@ -33,6 +33,70 @@ test('parallel text links must both be ignored, fixed group link always remains'
   assert.equal(graph.scenario(ignore(...graph.candidates.map(c => c.id))).applied.count, 1);
 });
 
+test('discover the original pair and preview all four states under other choices', () => {
+  assert.deepEqual(graph.findPairs(), {eligible:3, checked:[15, 11, 12], complete:true,
+    matches:[{ids:[11, 12], joint:3}]});
+  assert.deepEqual(graph.findPairs(2), {eligible:3, checked:[15, 11], complete:false, matches:[]});
+  const choices = ignore(1, 11);
+  choices.set(12, {action:'keep', reason:'Important delivery request'});
+  const snapshot = structuredClone(choices);
+  const pair = graph.pair(11, 12, choices);
+  assert.deepEqual(pair.others, [1]);
+  assert.deepEqual([pair.base, pair.first, pair.second, pair.both].map(t => t.count), [9, 9, 9, 6]);
+  assert.deepEqual(pair.individual, [0, 0]);
+  assert.deepEqual(pair.exposed, [5, 3]);
+  assert.deepEqual(pair.changed, [11, 12, 13]);
+  assert.deepEqual(pair.jointOnly, pair.changed);
+  assert.equal(pair.joint, 3);
+  assert.equal(pair.interaction, 3);
+  assert.deepEqual(pair.overlap, []);
+  assert.deepEqual(model.path(graph, pair.first, 11).map(s => s.row.id), [11, 12, 26]);
+  assert.deepEqual(model.path(graph, pair.second, 11).map(s => s.row.id), [11, 25]);
+  assert.deepEqual(model.path(graph, pair.both, 11), []);
+  assert.deepEqual(choices, snapshot);
+  assert.deepEqual(graph.findPairs().matches, [{ids:[11, 12], joint:3}]);
+  for (const ids of [[11, 11], [11, 13], [1, 9000], [true, 7]]) assert.throws(() => graph.pair(...ids));
+  for (const limit of [0, 1, 2.5, '3', 65]) assert.throws(() => graph.findPairs(limit));
+});
+
+function fixture(rows) {
+  return model.build(rows.map(([day, account, text]) => ({
+    date: '2025-06-' + String(day).padStart(2, '0'), account, text
+  })), {...fields, label:''});
+}
+test('count shared losses once and keep third paths through gap rows', () => {
+  const chain = fixture([[1,'A','x'], [14,'B','x'], [15,'B','y'], [16,'C','y']]);
+  const serial = chain.pair(1, 3);
+  assert.deepEqual(serial.individual, [1, 1]);
+  assert.deepEqual(serial.overlap, [1]);
+  assert.deepEqual(serial.jointOnly, []);
+  assert.equal(serial.joint, 1);
+  assert.equal(serial.interaction, -1);
+  assert.deepEqual(model.path(chain, serial.base, 1).map(s => s.row.id), [1, 2, 3, 4]);
+  const triple = fixture([[1,'A','x'], [16,'B','x'], [1,'A','y'], [16,'B','y'], [15,'A','z'], [16,'B','z']]);
+  const redundant = triple.pair(1, 3);
+  assert.equal(redundant.joint, 0);
+  assert.deepEqual(model.path(triple, redundant.both, 1).map(s => s.row.id), [1, 5, 6]);
+  assert.deepEqual(triple.findPairs().matches, []);
+  assert.deepEqual(triple.pair(1, 3, ignore(5)).jointOnly, [1, 3]);
+});
+test('bounded discovery preserves ranking and permits manual pairs outside the shortlist', () => {
+  const rows = [];
+  for (let i = 0; i < 11; i++) for (const t of ['x', 'y']) {
+    rows.push([1, 'a'+i, i+t], [16, 'b'+i, i+t]);
+  }
+  rows.push([1, 'a1', 'extra training row']);
+  const large = fixture(rows);
+  const found = large.findPairs();
+  assert.equal(found.eligible, 22);
+  assert.equal(found.complete, false);
+  assert.equal(found.checked.length, 20);
+  assert.deepEqual(found.matches.slice(0, 3), [
+    {ids:[5, 7], joint:3}, {ids:[1, 3], joint:2}, {ids:[9, 11], joint:2}
+  ]);
+  assert.deepEqual(large.pair(41, 43).changed, [41, 43]);
+});
+
 test('UTC microsecond boundaries, trimmed keys and singleton empty groups', () => {
   const source = [
     ['2025-06-01', 7, 'Straße'], ['2025-06-14T00:00:00Z', '', 'x'],
@@ -92,5 +156,13 @@ test('random small graphs agree with exhaustive pairwise closure', () => {
     const several = next.candidates.filter(() => rand(2)).map(c => c.id);
     assert.equal(next.scenario(ignore(...several)).applied.count, oracle(several));
     for (const c of next.candidates) assert.equal(next.baseline.count - c.impact, oracle([c.id]));
+    if (next.candidates.length >= 2) {
+      const [a,b] = next.candidates.map(c => c.id);
+      const fixed = several.filter(id => id !== a && id !== b);
+      const preview = next.pair(a, b, ignore(...several));
+      assert.deepEqual([preview.base, preview.first, preview.second, preview.both].map(t => t.count),
+        [oracle(fixed), oracle([...fixed, a]), oracle([...fixed, b]), oracle([...fixed, a, b])]);
+      assert.equal(preview.interaction, preview.jointOnly.length - preview.overlap.length);
+    }
   }
 });

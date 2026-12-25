@@ -1,7 +1,8 @@
 'use strict';
 
 // Optional offline smoke test. Requires playwright-core on NODE_PATH and
-// CHROME pointing at a locally installed Chromium executable.
+// CHROME pointing at a locally installed Chromium executable. Pass an optional
+// path to the built index.html to test the self-contained CSP bundle.
 const assert = require('node:assert/strict');
 const {readFile} = require('node:fs/promises');
 const {resolve} = require('node:path');
@@ -17,7 +18,7 @@ async function run() {
     page.on('pageerror', e => issues.push(e.message));
     page.on('console', m => { if (m.type() === 'error') issues.push(m.text()); });
     page.setDefaultTimeout(4500);
-    const file = pathToFileURL(resolve(__dirname, '../index.html')).href;
+    const file = pathToFileURL(process.argv[2] ? resolve(process.argv[2]) : resolve(__dirname, '../index.html')).href;
     await page.goto(file);
     await page.waitForSelector('.item');
     const text = selector => page.locator(selector).innerText();
@@ -31,6 +32,15 @@ async function run() {
       await fit(width);
       assert.equal(await text('#before'), '15 / 20');
       assert.equal(await text('#after'), '9 / 20');
+      assert.match(await text('#pair-note'), /#11 and #12/);
+      await click('#compare-pair');
+      assert.deepEqual(await page.locator('#pair-counts b').allTextContents(), ['15','15','15','12']);
+      assert.equal(await page.locator('#pair-rows button').count(), 3);
+      assert(await page.evaluate(() => {
+        const d = document.getElementById('pair-panel');
+        return d.clientWidth >= d.scrollWidth;
+      }));
+      await page.keyboard.press('Escape');
       await click('#matches');
       assert.equal(await page.locator('#records .record').count(), 4);
       await page.keyboard.press('Escape');
@@ -41,6 +51,45 @@ async function run() {
       }));
       await page.keyboard.press('Escape');
     }
+    await click('#compare-pair');
+    assert.equal(await page.inputValue('#pair-a'), '11');
+    assert.equal(await page.inputValue('#pair-b'), '12');
+    assert.match(await text('#pair-eval'), /6 → 4/);
+    await click('#route-a');
+    assert.deepEqual(await page.locator('#records strong').evaluateAll(items => items.map(item => item.textContent.split(' ')[0])), ['#11','#12','#26']);
+    await page.keyboard.press('Escape');
+    await click('#route-b');
+    assert.match(await text('#records'), /#25/);
+    await page.keyboard.press('Escape');
+    await click('#pair-rows [data-row="13"]');
+    assert.equal(await text('#routes-title'), 'Paths from row #13');
+    await click('#all-affected');
+    assert.equal(await page.locator('#records .record').count(), 3);
+    assert.match(await text('#records'), /The driver left before we could sign/);
+    await page.keyboard.press('Escape');
+    await page.selectOption('#pair-a','1');
+    await page.selectOption('#pair-b','7');
+    assert.deepEqual(await page.locator('#pair-counts b').allTextContents(), ['15','9','11','5']);
+    await page.selectOption('#suggested-pairs','0');
+    await page.fill('#reason-a','Common instruction');
+    await click('#apply-pair');
+    assert.match(await text('#pair-error'), /#12/);
+    assert.equal(await text('#done'), '0 of 6 reviewed');
+    await page.fill('#reason-b','Standard form');
+    await click('#apply-pair');
+    assert.equal(await text('#done'), '2 of 6 reviewed');
+    const pairDownload = page.waitForEvent('download');
+    await click('#export');
+    const pairLog = JSON.parse(await readFile(await (await pairDownload).path(), 'utf8'));
+    assert.deepEqual(pairLog.choices, [
+      {id:11, action:'ignore', reason:'Common instruction'},
+      {id:12, action:'ignore', reason:'Standard form'}
+    ]);
+    await click('#pair-current');
+    assert.equal(await page.inputValue('#reason-b'), 'Standard form');
+    await page.keyboard.press('Escape');
+    await page.reload();
+    await page.waitForSelector('.item');
     const decide = async (choice, reason) => {
       await page.locator('.radios label').filter({hasText:choice}).click();
       await page.fill('#reason',reason);
@@ -50,6 +99,10 @@ async function run() {
     assert(await page.isVisible('#decision-error'));
     await decide('Ignore', 'Status template');
     assert.equal(await text('#state'), 'Ignored');
+    await click('#compare-pair');
+    assert.deepEqual(await page.locator('#pair-counts b').allTextContents(), ['9','9','9','6']);
+    assert.match(await text('#other-ignores'), /1 other text/);
+    await page.keyboard.press('Escape');
     await click('.item:nth-child(5)');
     assert.equal(await text('#reduction'), 'No change');
     await click('#paths');
@@ -112,6 +165,23 @@ async function run() {
     await page.waitForSelector('#empty');
     assert.equal(await page.locator('.item').count(),0);
     assert.match(await text('#base-info'), /1 of 1 training/);
+    assert(await page.isHidden('#compare-pair'));
+    await click('#open');
+    await upload('three.csv', 'date,account,text\n' + ['x', 'y', hostile].map(t => '2025-01-01,Pine,' + t + '\n2025-01-20,Fern,' + t).join('\n'));
+    await page.waitForFunction(() => document.getElementById('pending').textContent.includes('three.csv'));
+    await click('#run');
+    await page.waitForSelector('#settings',{state:'hidden'});
+    await click('#compare-pair');
+    assert.equal(await text('#pair-gain'), 'No change');
+    await click('#route-both');
+    assert.equal(await page.locator('img').count(), 0);
+    assert((await text('#records')).includes(hostile));
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('Escape');
+    await page.goto(file + '#pair');
+    await page.reload();
+    await page.waitForSelector('#pair-panel');
+    assert.equal(await page.inputValue('#pair-a'), '11');
     assert.deepEqual(issues, []);
     console.log('Offline smoke test passed at six widths. No remote requests or browser errors.');
   } finally {
