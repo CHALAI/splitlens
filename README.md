@@ -2,11 +2,31 @@
 
 **Build a text holdout and check what crossed the split.** SplitLens keeps related examples together, explains why records belong to the same group, and verifies a saved split against its source. Already have train and test files? Audit them and review near matches in a browser. Everything runs locally with Python 3.10+ and its standard library.
 
-[Open the split demo](https://github.com/CHALAI/splitlens/releases/download/v0.3.0/partition.html) · [Review existing files](https://github.com/CHALAI/splitlens/releases/download/v0.3.0/splitlens.html) · [Get the wheel](https://github.com/CHALAI/splitlens/releases/latest) · [SMS study](experiments/sms/) · [PAWS-Wiki study](experiments/README.md)
+**[Try SplitLens in your browser](https://chalai.github.io/splitlens/)** · [Example CSV](examples/impact/delivery.csv) · [Replay a review in Python](docs/impact.md) · [News experiment](experiments/news/review_budget.md)
+
+## Only have time to inspect one match?
+
+Start with **Delivery status unavailable**. Six training tickets reach evaluation through this message. Inspect the path through the two-day gap. If it looks like boilerplate, choose **Ignore text**, enter a reason and apply it. The linked count drops from **15 to 9 of 20**. A purge would now retain two more labels. The source data stays intact.
+
+[![A shared message connects a training ticket to an evaluation account through the gap](docs/impact.png)](https://chalai.github.io/splitlens/)
+
+Try **Please call on arrival** and **Leave at reception** together. Either alone has zero impact. Ignoring both disconnects three more training tickets. A large effect tells you where to look. It cannot tell you whether a match is safe to ignore.
+
+Choose **Open data** for your own UTF-8 CSV or flat JSONL. The browser handles up to 5,000 rows and 2 MiB locally. Use **Export review** before closing the tab. You can reopen the decisions with **Import review** or replay them in Python against the same input and settings. Keep exported reasons private.
+
+```sh
+python3 -m splitlens impact --input examples/impact/delivery.csv \
+  --time date --group account --label label --cutoff 2025-06-16 --gap-days 2 \
+  --ignore 1 'Treat as a status template' --save-review choices.json --json scenario.json
+```
+
+To build the site from a checkout, run `python3 scripts/build_site.py dist/site` with a fresh destination. It generates five example reports, verifies both splits and copies only the browser app, license and fictional sample. Open `dist/site/index.html` locally or serve that directory as static files.
+
+[Open the split demo](https://github.com/CHALAI/splitlens/releases/download/v0.5.0/partition.html) · [Review existing files](https://github.com/CHALAI/splitlens/releases/download/v0.5.0/splitlens.html) · [Get the wheel](https://github.com/CHALAI/splitlens/releases/latest) · [SMS study](experiments/sms/) · [PAWS-Wiki study](experiments/README.md)
 
 ## Will your evaluation predict future performance?
 
-[Try a chronological split](https://github.com/CHALAI/splitlens/releases/download/v0.4.0/temporal.html) · [Inspect shared text](https://github.com/CHALAI/splitlens/releases/download/v0.4.0/bridges.html) · [News study](experiments/news/)
+[Try a chronological split](https://github.com/CHALAI/splitlens/releases/download/v0.5.0/temporal.html) · [Inspect shared text](https://github.com/CHALAI/splitlens/releases/download/v0.5.0/bridges.html) · [News study](experiments/news/)
 
 When dates matter, **hold the future fixed**. In this dispatch example, removing six earlier tickets connected to later ones leaves all nine evaluation tickets in place. It also removes every hazardous-materials example from training. The report shows which rows were lost and how they were connected.
 
@@ -48,7 +68,7 @@ The planner finds the closest possible evaluation size under the links you speci
 
 In [20 splits of the UCI SMS corpus](experiments/sms/), **54.3% of spam test appearances** in random splits were linked to training, counting indirect paths. Holding the test set fixed and matching training size and class counts, removing linked training rows changed recall by −0.67 percentage points for a word model and +0.68 for a trigram model. Exposure alone did not predict the direction of the change.
 
-The [offline cutoff comparison](https://github.com/CHALAI/splitlens/releases/download/v0.3.0/sensitivity.html) asks a separate question. For each new split, how many test rows of **either class** match training directly at a fixed threshold, and how many of the same rows remain in evaluation?
+The [offline cutoff comparison](https://github.com/CHALAI/splitlens/releases/download/v0.5.0/sensitivity.html) asks a separate question. For each new split, how many test rows of **either class** match training directly at a fixed threshold, and how many of the same rows remain in evaluation?
 
 ## Audit an existing split
 
@@ -58,7 +78,7 @@ The [offline cutoff comparison](https://github.com/CHALAI/splitlens/releases/dow
 
 ## Try a review in one minute
 
-Open the [offline review demo](https://github.com/CHALAI/splitlens/releases/download/v0.3.0/splitlens.html). It compares [12 fictional dispatch requests with 15 training records](examples/dispatch/). Look at **Eval #9**. Its similarity is 1.000, yet swapping two nouns changes the payment direction. Choose candidate **3** in **Near match** to see a lower-scoring sentence that preserves who paid whom. Press **3** to mark it unsure, add a note and choose **Save review**. Reload the page, choose **Load review** and check that the decision survived. Try the negation in #2 and the weight change in #3.
+Open the [offline review demo](https://github.com/CHALAI/splitlens/releases/download/v0.5.0/splitlens.html). It compares [12 fictional dispatch requests with 15 training records](examples/dispatch/). Look at **Eval #9**. Its similarity is 1.000, yet swapping two nouns changes the payment direction. Choose candidate **3** in **Near match** to see a lower-scoring sentence that preserves who paid whom. Press **3** to mark it unsure, add a note and choose **Save review**. Reload the page, choose **Load review** and check that the decision survived. Try the negation in #2 and the weight change in #3.
 
 The tool checks normalized text, character trigrams, optional IDs and optional group keys. Its local Python CLI has no runtime dependencies beyond the standard library. Reports omit text, paths and key values unless you opt in to text excerpts. An audit never edits your data.
 
