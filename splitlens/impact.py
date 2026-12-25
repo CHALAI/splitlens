@@ -19,13 +19,17 @@ from .temporal import TemporalOptions, _stamp
 class _Windows(_Index):
     """Weight each group by its eligible training and evaluation counts."""
 
-    def __init__(self, options):
+    def __init__(self, options, evidence=False):
         super().__init__(options.time)
         self.start, self.end = options.boundaries()
         self.train, self.held = [0], [0]  # reserve node 0 for a virtual source
         self.training_rows = []
         self.label = options.label
         self.labels = {}
+        self.evidence = evidence
+        self.first_eval = {}
+        self.evaluation_rows = set()
+        self.witnesses = {}
 
     def observe(self, number, node, instant, row):
         if node == len(self.train):
@@ -45,6 +49,9 @@ class _Windows(_Index):
                 label["train_before"] += 1
         elif instant >= self.end:
             self.held[node] += 1
+            if self.evidence:
+                self.first_eval.setdefault(node, number)
+                self.evaluation_rows.add(number)
             if label:
                 label["eval"] += 1
 
@@ -62,6 +69,10 @@ class _Windows(_Index):
         bridges = []
         for witnesses in self.bridges.values():
             number = len(graph)
+            if self.evidence:
+                # Direct pair previews can traverse groups beyond the eight
+                # shown in the ranking. Retain their row numbers, not the text.
+                self.witnesses[number] = witnesses
             graph.append(list(witnesses))
             for group in witnesses:
                 graph[group].append(number)
@@ -71,7 +82,7 @@ class _Windows(_Index):
         return graph, bridges
 
 
-def _marginals(graph, train):
+def _marginals(graph, train, blocked=None):
     """Weighted articulation points in the component of the virtual future."""
     # If a DFS child cannot reach a strict ancestor of its parent via a back
     # edge, removing the parent detaches the child's complete subtree. Summing
@@ -93,6 +104,8 @@ def _marginals(graph, train):
                 low[parent] = min(low[parent], low[node])
                 if low[node] >= discovered[parent]:
                     loss[parent] += weight[node]
+        elif other == blocked:
+            continue
         elif not discovered[other]:
             clock += 1
             discovered[other] = low[other] = clock
@@ -115,6 +128,14 @@ def _reachable(graph, sources, blocked):
     return seen
 
 
+def _exposed(index, graph, blocked):
+    # Reverse the query to count exposed evaluation rows. Block the virtual
+    # source so it cannot introduce links between unrelated evaluation groups.
+    sources = (g for g, count in enumerate(index.train) if count)
+    reached = _reachable(graph, sources, blocked | {0})
+    return sum(n for g, n in enumerate(index.held) if reached[g])
+
+
 def _scenario(index, graph, bridges, decisions):
     baseline, before, loss = _marginals(graph, index.train)
     ignored = set()
@@ -126,13 +147,6 @@ def _scenario(index, graph, bridges, decisions):
     bridges.sort(key=lambda b: (-b["impact"], -b["groups"], b["id"]))
     after = _reachable(graph, [0], ignored) if ignored else before
 
-    # Reverse the query to count exposed evaluation rows. Block the virtual
-    # source so it cannot introduce links between unrelated evaluation groups.
-    def exposed(blocked):
-        sources = (g for g, count in enumerate(index.train) if count)
-        reached = _reachable(graph, sources, blocked | {0})
-        return sum(n for g, n in enumerate(index.held) if reached[g])
-
     disconnected = []
     for row, group, label in index.training_rows:
         if before[group] and not after[group]:
@@ -141,7 +155,7 @@ def _scenario(index, graph, bridges, decisions):
             label["unlinked_before"] += not before[group]
             label["unlinked_after"] += not after[group]
     train, evaluation = len(index.training_rows), sum(index.held)
-    exposed_eval = exposed(set())
+    exposed_eval = _exposed(index, graph, set())
     summary = dict(
         rows=index.rows, empty_text=index.empty_text, empty_group=index.empty_group,
         train_before=train, gap=index.rows - train - evaluation, eval=evaluation,
@@ -149,9 +163,126 @@ def _scenario(index, graph, bridges, decisions):
         at_risk_train=baseline, group_only_train=sum(index.train[g] for g in graph[0]),
         ignored=len(ignored), kept=len(decisions) - len(ignored),
         disconnected_train=len(disconnected), remaining_train=baseline - len(disconnected),
-        exposed_eval=exposed_eval, remaining_exposed_eval=exposed(ignored) if ignored else exposed_eval,
+        exposed_eval=exposed_eval,
+        remaining_exposed_eval=_exposed(index, graph, ignored) if ignored else exposed_eval,
     )
     return summary, disconnected
+
+
+def _find_pairs(index, graph, bridges, nodes, limit):
+    """Search the original ranking for zero-impact pairs with a joint loss."""
+    eligible = [b["id"] for b in bridges if not b["impact"]]
+    chosen = eligible[:limit]
+    matches = []
+    # Removing the first text costs zero. Every other candidate's marginal
+    # in that reduced graph is therefore the exact loss for the pair.
+    for offset, first in enumerate(chosen[:-1], 1):
+        _, _, loss = _marginals(graph, index.train, blocked=nodes[first])
+        for second in chosen[offset:]:
+            joint = loss[nodes[second]]
+            if joint:
+                matches.append(dict(ids=sorted((first, second)), joint=joint))
+    matches.sort(key=lambda m: (-m["joint"], m["ids"]))
+    return dict(eligible=len(eligible), checked_ids=chosen, limit=limit,
+                pairs_checked=len(chosen) * (len(chosen) - 1) // 2,
+                complete=len(chosen) == len(eligible), matches=matches)
+
+
+def _paths(graph, blocked):
+    """Point each reachable node one hop closer to a future group."""
+    toward = [None] * len(graph)
+    toward[0] = 0
+    queue = [0]
+    for node in queue:
+        for other in graph[node]:
+            if toward[other] is None and other not in blocked:
+                toward[other] = node
+                queue.append(other)
+    return toward
+
+
+def _witness(index, start, toward, ignored):
+    """Expand a group/text path back into a checkable chain of source rows."""
+    row, group = start
+    rows, links = [row], []
+
+    def same_group(other):
+        if other != rows[-1]:
+            rows.append(other)
+            links.append(dict(check="group"))
+
+    while toward[group]:
+        text = toward[group]
+        witnesses = index.witnesses[text]
+        same_group(witnesses[group])
+        group = toward[text]
+        rows.append(witnesses[group])
+        links.append(dict(check="exact", id=next(iter(witnesses.values()))))
+    if rows[-1] not in index.evaluation_rows:
+        same_group(index.first_eval[group])
+    return dict(ignored=ignored, rows=rows, links=links)
+
+
+def _preview(index, graph, nodes, pair, decisions):
+    """Compare four states while holding all other review choices fixed."""
+    if (not isinstance(pair, (list, tuple)) or len(pair) != 2
+            or any(type(key) is not int or key not in nodes for key in pair)
+            or pair[0] == pair[1]):
+        raise ValueError("Choose two distinct bridge IDs from the ranking.")
+    a, b = (nodes[key] for key in pair)
+    others = sorted(key for key, d in decisions.items()
+                    if d["action"] == "ignore" and key not in pair)
+    fixed = {nodes[k] for k in others}
+    both = _paths(graph, fixed)
+    single = [_paths(graph, fixed | {a}), _paths(graph, fixed | {b})]
+    neither = _paths(graph, fixed | {a, b})
+    linked = 0
+    individual = [0, 0]
+    disconnected, joint_only, overlap = [], [], []
+    single_examples = [None, None]
+    joint_example = overlap_example = alternative = None
+    touched = set(graph[a]) | set(graph[b])
+    for row, group, _ in index.training_rows:
+        if both[group] is None:
+            continue
+        linked += 1
+        if neither[group] is not None:
+            if not alternative and group in touched:
+                alternative = row, group
+            continue
+        disconnected.append(row)
+        lost = [path[group] is None for path in single]
+        for i, missing in enumerate(lost):
+            if missing:
+                individual[i] += 1
+            elif not single_examples[i]:
+                single_examples[i] = row, group
+        if not any(lost):
+            joint_only.append(row)
+            joint_example = joint_example or (row, group)
+        elif all(lost):
+            overlap.append(row)
+            overlap_example = overlap_example or (row, group)
+
+    # Prefer the same affected row for both alternate routes. Serial cuts
+    # instead show one original route crossing both texts. A third route
+    # may survive even when both texts are suppressed.
+    witnesses = []
+    for i, path in enumerate(single):
+        example = joint_example or single_examples[i]
+        if example:
+            witnesses.append(_witness(index, example, path, [pair[i]]))
+    if overlap_example:
+        witnesses.append(_witness(index, overlap_example, both, []))
+    if not witnesses and alternative:
+        witnesses.append(_witness(index, alternative, neither, list(pair)))
+    joint = len(disconnected)
+    return dict(ids=list(pair), ignored_elsewhere=others, at_risk_train=linked,
+                individual=individual, joint=joint, interaction=joint - sum(individual),
+                remaining_train=linked - joint, disconnected_rows=disconnected,
+                exposed_eval=_exposed(index, graph, fixed),
+                remaining_exposed_eval=_exposed(index, graph, fixed | {a, b}),
+                joint_only_rows=joint_only, overlap_rows=overlap, witnesses=witnesses)
 
 
 def _choices(items, ids):
@@ -219,33 +350,42 @@ def _write_new(outputs):
 
 def impact(path: Path, *, time: str, group: str, cutoff: str, text: str = "text",
            gap_days: int = 0, label: str | None = None, choices=(), review: Path | None = None,
-           save_review: Path | None = None, save_report: Path | None = None) -> dict:
+           save_review: Path | None = None, save_report: Path | None = None,
+           pair: tuple[int, int] | None = None, find_pairs: int | None = None) -> dict:
     """Rank individual texts and recompute the combined effect of ignored IDs.
 
     Each choice is a dict with id (first source row), action (keep or ignore)
     and reason. Explicit choices replace saved choices for the same IDs.
+    Preview two IDs with pair. Search the first 2–64 original zero-impact
+    texts with find_pairs. Neither option changes the saved decisions.
     No files are written unless save_review or save_report is supplied.
     """
     if not group:
         raise ValueError("Choose a group field.")
+    if find_pairs is not None and (type(find_pairs) is not int or not 2 <= find_pairs <= 64):
+        raise ValueError("Choose a pair search limit from 2 to 64 texts.")
     path = Path(path)
     if not path.is_file() or path.suffix.lower() not in (".csv", ".jsonl"):
         raise ValueError("Expected a regular .csv or .jsonl input.")
     options = TemporalOptions(time=time, group=group, cutoff=cutoff, text=text, gap_days=gap_days,
                               label=label, exact_only=True)
-    index = _Windows(options)
+    index = _Windows(options, evidence=pair is not None)
     input_id = _read_index(path, options, index)
     graph, bridges = index.graph()
     settings = dict(time=time, group=group, text=text, cutoff=_stamp(index.end), gap_days=gap_days)
     log = dict(format="splitlens/impact-review-v1", input_id=input_id, settings=settings)
-    ids = {item["id"] for item in bridges}
-    decisions = _load(Path(review), log, ids) if review is not None else {}
-    decisions.update(_choices(choices, ids))
+    nodes = {item["id"]: n for n, item in enumerate(bridges, len(index.train))}
+    decisions = _load(Path(review), log, nodes) if review is not None else {}
+    decisions.update(_choices(choices, nodes))
     summary, disconnected = _scenario(index, graph, bridges, decisions)
     report = dict(format="splitlens/impact-v1", splitlens_version=__version__,
                   unicode_version=unicodedata.unidata_version, input_id=input_id,
                   settings=settings, label_field=label, summary=summary, bridges=bridges,
                   disconnected_rows=disconnected, labels=list(index.labels.values()))
+    if pair is not None:
+        report["pair"] = _preview(index, graph, nodes, pair, decisions)
+    if find_pairs is not None:
+        report["pair_search"] = _find_pairs(index, graph, bridges, nodes, find_pairs)
     outputs = []
     if save_report is not None:
         outputs.append((Path(save_report), report))
@@ -276,6 +416,47 @@ def _print(report, limit):
                  if c["eval"] and not c["unlinked_before"] and c["unlinked_after"]]
     if recovered:
         print("Evaluation classes gaining unlinked training rows |", ", ".join(recovered))
+    if "pair_search" in report:
+        search = report["pair_search"]
+        coverage = "complete" if search["complete"] else "partial"
+        print(f'Original zero-impact texts checked {len(search["checked_ids"])}/{search["eligible"]} '
+              f'({coverage}) | Pairs tested {search["pairs_checked"]} | '
+              f'Pairs with joint impact {len(search["matches"])}')
+        for match in search["matches"][:limit or None]:
+            print(f'  IDs {match["ids"][0]} + {match["ids"][1]} | Joint impact {match["joint"]}')
+        if 0 < limit < len(search["matches"]):
+            print(f'Showing {limit} pairs. Use --limit 0 for all matches.')
+    if "pair" in report:
+        pair = report["pair"]
+        a, b = pair["ids"]
+        print(f'Preview IDs {a} + {b} | Other ignored texts {len(pair["ignored_elsewhere"])} | '
+              f'Linked with both enabled {pair["at_risk_train"]}')
+        print(f'  Ignore {a} alone {pair["individual"][0]} | Ignore {b} alone {pair["individual"][1]} '
+              f'| Joint impact {pair["joint"]} | Interaction {pair["interaction"]:+d}')
+        print(f'  Disconnected only together {len(pair["joint_only_rows"])} | '
+              f'Disconnected by either {len(pair["overlap_rows"])}')
+        print(f'  Still linked {pair["remaining_train"]} | Exposed evaluation rows '
+              f'{pair["exposed_eval"]} -> {pair["remaining_exposed_eval"]}')
+        if pair["disconnected_rows"]:
+            affected = pair["disconnected_rows"]
+            print("  Affected training rows | " + ", ".join(map(str, affected[:limit or None]))
+                  + (" …" if 0 < limit < len(affected) else ""))
+        for witness in pair["witnesses"]:
+            excluded = ", ".join(map(str, witness["ignored"])) or "neither"
+            rows = witness["rows"]
+            path = str(rows[0])
+            for link, row in zip(witness["links"][:12], rows[1:13]):
+                via = "group" if link["check"] == "group" else f'text {link["id"]}'
+                path += f" --{via}--> {row}"
+            if len(rows) > 13:
+                path += f" ... to {rows[-1]} (complete path in JSON)"
+            print(f"  Ignoring {excluded} of this pair | Row {path}")
+
+
+def _bridge_id(token):
+    if not token.isascii() or not token.isdecimal():
+        raise ValueError("Use an integer bridge ID from the ranking.")
+    return int(token)
 
 
 def main(argv=None):
@@ -288,6 +469,10 @@ def main(argv=None):
     parser.add_argument("--cutoff", required=True, help="inclusive start of evaluation")
     parser.add_argument("--gap-days", type=int, default=0, help="whole days before the cutoff to exclude")
     parser.add_argument("--limit", type=int, default=10, help="terminal rows, 0 for all (default: 10)")
+    parser.add_argument("--pair", nargs=2, metavar=("FIRST", "SECOND"),
+                        help="preview two bridge IDs while keeping other decisions fixed")
+    parser.add_argument("--find-pairs", type=int, metavar="N",
+                        help="search the first N original zero-impact texts for joint effects (2–64)")
     parser.add_argument("--review", type=Path, help="load saved choices before applying new ones")
     for action in ("ignore", "keep"):
         parser.add_argument("--" + action, action="append", nargs=2, metavar=("ID", "REASON"),
@@ -301,12 +486,12 @@ def main(argv=None):
         choices = []
         for action in ("ignore", "keep"):
             for token, reason in getattr(args, action):
-                if not token.isascii() or not token.isdecimal():
-                    raise ValueError("Use an integer bridge ID from the ranking.")
-                choices.append(dict(id=int(token), action=action, reason=reason))
+                choices.append(dict(id=_bridge_id(token), action=action, reason=reason))
         report = impact(args.input, time=args.time, group=args.group, text=args.text, label=args.label,
                         cutoff=args.cutoff, gap_days=args.gap_days, choices=choices,
-                        review=args.review, save_review=args.save_review, save_report=args.json)
+                        review=args.review, save_review=args.save_review, save_report=args.json,
+                        pair=tuple(map(_bridge_id, args.pair)) if args.pair else None,
+                        find_pairs=args.find_pairs)
     except (ValueError, OSError, RuntimeError) as error:
         message = error.strerror if isinstance(error, OSError) else str(error)
         print("splitlens:", message, file=sys.stderr)

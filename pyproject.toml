@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "splitlens"
-version = "0.5.0"
+version = "0.6.0"
 description = "Build and audit training and evaluation text splits offline."
 readme = "README.md"
 license = {text = "MIT"}

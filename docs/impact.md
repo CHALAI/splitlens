@@ -45,9 +45,31 @@ python3 -m splitlens impact \
   --keep 11 "The arrival instruction matters for this task" --save-review revised.json
 ```
 
-## Why individual counts cannot be added
+## Find and inspect pairs
 
-The two instructions have zero individual impact because the same accounts share both messages. Ignoring both disconnects three rows. The opposite can also happen when several texts lie along one path and their individual counts overlap. SplitLens checks the full selection together and keeps the original ranking for comparison.
+Look for texts with zero individual impact that disconnect training rows together. Preview any two distinct IDs with `--pair`. Neither operation changes the review.
+
+```sh
+python3 -m splitlens impact \
+  --input examples/impact/delivery.csv --time date --group account \
+  --cutoff 2025-06-16 --gap-days 2 \
+  --find-pairs 20 --pair 11 12 --json pair.json
+```
+
+The three zero-impact texts are 15, 11 and 12. Of the three possible pairs, only 11 and 12 disconnect training rows together. Follow one training row to see why.
+
+| Preview | Training rows still linked | Route from row 11 to evaluation |
+| --- | ---: | --- |
+| Keep both | 15 | Row 11 matches row 25. |
+| Ignore 11 | 15 | Row 11 shares an account with row 12, which matches row 26. |
+| Ignore 12 | 15 | Row 11 still matches row 25. |
+| Ignore both | 12 | No route remains. Rows 11, 12 and 13 disconnect. |
+
+**Search scope.** `--find-pairs N` tests all pairs among the first N zero-impact texts in the original ranking, before any review decisions. Choose 2 to 64 texts, at most 2,016 pairs. The search includes all links outside this selection in every graph. Results rank by descending joint impact, then ascending IDs. With `--find-pairs 2` the sample checks only 15 and 11 and reports a partial search with no matches. A partial search can miss useful pairs. Even a complete search covers only pairs of individually zero-impact texts.
+
+**Preview scope.** `--pair A B` accepts any two ranked IDs, including IDs outside the search. It holds other ignored texts fixed and varies only A and B. For example, adding `--ignore 1 "Test standard status"` to the command above changes the preview from 9 to 6 linked rows. The search stays the same. To apply the preview, use a separate `--ignore ID REASON` for each message and export with `--save-review`.
+
+**Reading the interaction.** Subtract both individual impacts from the joint impact. Here the result is +3 because three rows need both links suppressed to disconnect. A negative result indicates overlap. If either of two texts along a single route can disconnect the same training row, adding their individual impacts counts that row twice.
 
 ## Exchange decisions with the [browser review](../web/index.html)
 
@@ -62,8 +84,12 @@ from splitlens.impact import impact
 report = impact(
     Path("examples/impact/delivery.csv"), time="date", group="account",
     cutoff="2025-06-16", gap_days=2, label="label",
+    pair=(11, 12), find_pairs=20,
     choices=[dict(id=i, action="ignore", reason="Standard instruction") for i in (11, 12)],
 )
+assert report["pair_search"]["matches"] == [dict(ids=[11, 12], joint=3)]
+assert report["pair"]["individual"] == [0, 0]
+assert report["pair"]["joint_only_rows"] == [11, 12, 13]
 assert report["disconnected_rows"] == [11, 12, 13]
 assert report["summary"]["remaining_train"] == 12
 ```
@@ -77,6 +103,9 @@ The Python call accepts optional `review`, `save_review` and `save_report` paths
 | `summary.disconnected_train`, `remaining_train` | Training rows disconnected by the combined selection and those still linked. `disconnected_rows` lists the affected source rows in order. |
 | `summary.exposed_eval`, `remaining_exposed_eval` | Evaluation rows with any path to eligible training before and after the combined selection. |
 | `labels` | Optional counts by first-seen class code. `unlinked_before` and `unlinked_after` show how many training rows of that class have no path to evaluation. |
+| `pair_search` | Optional `eligible` count, requested `limit`, `checked_ids`, `pairs_checked`, `complete` flag and all positive `matches`. The terminal display limit never changes the search. |
+| `pair` | Optional preview under `ignored_elsewhere`. The two losses in `individual` follow `ids` order. `joint` counts unique disconnected rows. `joint_only_rows` need both texts ignored. Each `overlap_rows` entry disconnects when either text alone is ignored. |
+| `pair.witnesses` | Example paths with the indicated pair members `ignored`. Each entry in `links` explains one step between consecutive source `rows`. A `group` step stays in one group and an `exact` step includes its text ID. Terminal paths show up to 12 steps. JSON keeps each example complete. |
 
 The separate `splitlens/impact-review-v1` log contains the input fingerprint, field and date settings, and choices with reasons. Every reason must be nonblank and fit within 2,000 UTF-16 code units. Duplicate or unknown IDs, changed records or order, and different split settings fail validation. The optional label field affects coverage only. Reports omit reasons and raw record values. Reasons may appear in shell history and the review log. Keep both files private when the row references, field names, dates or fingerprint could identify sensitive data.
 
@@ -85,3 +114,5 @@ The separate `splitlens/impact-review-v1` log contains the input fingerprint, fi
 The [bridge rules](bridges.md) and [UTC windows](temporal.md#set-the-boundary) apply. Empty groups each form their own node. Nonempty texts undergo Unicode NFKC normalization, case folding and whitespace collapse. Gap rows still carry links. Only groups and normalized exact text participate.
 
 The Python implementation makes one node per group and one per text shared across groups. Each text joins every group containing it. A virtual source connects to every group with an evaluation row. An iterative depth-first traversal finds every subtree whose only route to the source passes through a particular text. Summing its eligible training counts gives that text's individual impact. This calculation uses every incidence, including alternative routes. It takes linear time in graph nodes and incidences before ranking. A fresh traversal with all ignored texts blocked measures the joint result.
+
+For pair discovery, blocking one zero-impact text leaves the original linked count unchanged. Each other candidate's impact in that graph therefore equals the pair's joint impact. The Python search needs at most N − 1 additional graph traversals. A direct preview traces all four cases independently and expands example routes to actual source rows, including occurrences beyond the eight witnesses shown in the ranking.
