@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>SplitLens · Partition review</title>
+<style>
+:root{--ink:#132e39;--muted:#506776;--line:#d7e2e5;--teal:#096651;--mint:#dcf6ee;--cloud:#f3f7f8;--amber:#8c4810}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cloud);color:var(--ink);font:15px/1.48 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+h1,h2,h3,p,ul,figure{margin:0}
+h1,h2,h3,.brand{font-weight:700;line-height:1.24;letter-spacing:-.03em}
+h1{font-size:clamp(26px,4vw,32px)}h2{font-size:19px}h3{font-size:18px}
+nav,main{width:min(1160px,93%);margin:auto}
+main{padding:26px 0 48px}
+header{background:white;border-bottom:1px solid var(--line)}
+nav,.brand,.line,.tools,.controls,.page,.metrics,.trail,.columns,.identity{display:flex;align-items:center;gap:10px}
+.line,.tools,.controls,.page,.metrics,.columns,.identity{flex-wrap:wrap}
+.line,.page,.metrics,.columns{justify-content:space-between}
+nav{min-height:64px;gap:20px;font-size:14px}
+.brand{font-size:22px;margin-right:auto}.brand svg{width:32px;height:32px}
+a{color:inherit;text-decoration:none}a:hover{text-decoration:underline}
+button,input,select{font:inherit;color:inherit;font-size:14px;padding:7px 10px;border:1px solid #b9cbd0;border-radius:8px;background:white;min-width:0}
+button,select,summary{cursor:pointer}button{font-weight:600}
+button:enabled:hover,select:hover{background:#eff8f5;border-color:#75a99a}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #438be6;outline-offset:2px}
+[hidden]{display:none!important}
+.hint,small,.page,summary,.controls label{color:var(--muted);font-size:13px}
+small{font-size:12px}
+.chip,.tag{padding:4px 10px;font-size:12px;line-height:1.4;border-radius:7px;font-weight:650;white-space:nowrap}
+.chip{background:var(--mint);color:var(--teal);font-size:13px;border-radius:30px}
+.chip.failed,.alert{background:#ffe6e9;color:#992a3d}.chip.pending{background:#ffebcf;color:var(--amber)}
+.tag.exact,.eval{background:#d8f6eb;color:#096650}
+.tag.id{background:#ffebcf;color:var(--amber)}
+.tag.near{background:#efe9ff;color:#60359e}
+.tag.group,.train{background:#e1eeff;color:#24578e}
+.eyebrow{text-transform:uppercase;font-size:11px;font-weight:700;letter-spacing:1.2px}
+.summary,.work{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0}
+.summary>*,#explorer{background:white;border:1px solid var(--line);border-radius:16px;min-width:0}
+.summary>*{padding:19px 23px}
+.summary .main{background:#112f3a;color:white;border-color:#112f3a}
+.main .hint{color:#ccdfdf}.main .eyebrow{color:#9de5d1}
+.number{font-size:36px;line-height:1.2;font-weight:690;letter-spacing:-.04em}
+.columns{margin-top:13px}.columns span{color:#ccdfdf}.columns strong{color:white;font-size:18px}
+.track{height:11px;border-radius:4px;background:#699fc7;margin:6px 0 13px;overflow:hidden}
+.track div{height:100%;background:#83dec2;margin-left:auto}
+.metrics{font-size:13px;color:#c7dbdb;border-top:1px solid #36555e;padding-top:13px;margin-top:15px}
+.metrics b{font-size:16px;color:white}
+table{border-collapse:collapse;width:100%;margin:11px 0 7px}
+th,td{text-align:right;padding:5px;font-size:14px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+th{font-size:12px;color:var(--muted);font-weight:600}
+th:last-child,td:last-child{padding-right:0}
+td span{color:var(--muted);font-size:12px}
+td button{padding:0 4px;font-size:14px;color:var(--teal);border-color:transparent;text-decoration:underline;text-underline-offset:3px}
+td.missing{color:var(--amber);font-weight:700}
+#balance .page{margin-top:8px}
+aside{margin:14px 0 16px;border-left:4px solid #b6750a;border-radius:6px;padding:10px 16px;font-size:14px;background:#fff3d9;color:#74460a}
+.skipped{margin:12px 2px;font-size:14px}.skipped summary{margin-bottom:4px}aside h2{font-size:14px;font-weight:700}aside ul{padding-left:19px;margin-top:3px}
+#explorer{overflow:hidden}
+.top{padding:18px 23px 14px}
+.tools{margin-top:15px}.tools input{width:143px}
+.tools button,.secondary{background:transparent;color:var(--teal);border-color:transparent}
+.work{margin:0;grid-template-columns:275px minmax(0,1fr);gap:0;border-top:1px solid var(--line)}
+.list{border-right:1px solid var(--line)}
+.list>.line,.list>.page{padding:12px 17px}
+#items{border-block:1px solid var(--line)}
+#items button{display:flex;justify-content:space-between;align-items:center;gap:6px;width:100%;padding:11px 15px 11px 13px;background:#fff;color:var(--ink);border:0;border-left:4px solid transparent;border-radius:0;text-align:left}
+#items button+button{border-top:1px solid var(--line)}
+#items button[aria-current=true]{border-left-color:var(--teal);background:#ecf9f4}
+#items button:focus-visible{outline-offset:-3px}
+#items button:hover{background:#f1fbf9}
+#items b,#items span{display:block}
+#items small{font-weight:450}
+.page button{font-size:13px;padding:5px 9px}
+#detail{padding:18px 23px;min-width:0}
+#scope{margin:5px 0 12px}
+.controls label{display:flex;gap:6px;align-items:center}
+.controls input{width:76px}.controls .primary{background:var(--teal);color:white;border-color:var(--teal)}
+.primary:enabled:hover{background:#154b43}
+.alert{margin-top:10px;padding:7px 10px;border-radius:6px;font-size:13px}
+figure{background:var(--cloud);border:1px solid var(--line);border-radius:12px;margin-top:10px;padding:13px 16px}
+figcaption{font-size:13px;color:var(--muted)}
+.trail{gap:0;justify-content:center;margin:32px 0 4px;padding-bottom:4px}
+.point{text-align:center;z-index:1;flex:none;font-size:12px;color:var(--muted)}
+.point b{display:flex;align-items:center;justify-content:center;min-width:39px;height:36px;padding:5px;border-radius:10px;border:1px solid #849ca6;font-size:14px;color:var(--ink);background:white;margin-bottom:3px}
+.point b.end{background:#153c48;color:white;border-color:#153c48}
+.point b.sought{outline:3px solid #e1a338;outline-offset:1px}
+.edge{position:relative;flex:auto;height:2px;margin:-20px -1px 0;background:#94aab5;max-width:120px}
+.edge .tag{position:absolute;bottom:9px;left:50%;transform:translateX(-50%);padding:3px 6px}
+#chainPages{margin-top:8px}
+#branchHint{margin:8px 0}
+summary{font-size:14px;font-weight:600;color:var(--teal)}
+details{margin-top:13px}
+details .page{margin-top:6px}
+#edges td,#edges th{text-align:left}
+#allRows{margin:10px 0;overflow-wrap:anywhere}
+#empty{padding:20px;text-align:center}
+footer{margin:21px auto;max-width:75ch;text-align:center}
+@media(max-width:960px){
+.summary{grid-template-columns:1fr}.work{grid-template-columns:225px minmax(0,1fr)}.list>.line,.list>.page{padding:10px}
+#items button{padding:10px 8px}#detail{padding:14px}
+}
+@media(max-width:720px){
+nav{min-height:56px;gap:10px;font-size:13px}.brand{font-size:19px;gap:7px}.brand svg{width:29px;height:29px}
+main{padding-top:18px}.summary{gap:12px;margin:12px 0}
+.summary>*,.top,#detail{padding:15px}
+.number{font-size:30px}
+.tools input,.tools select{width:calc(50% - 4px);padding:9px 7px}
+.tools,.controls{gap:8px}
+.work{display:block}.list{border:0;border-bottom:1px solid var(--line)}
+#items{display:flex;overflow-x:auto;padding:8px 10px;gap:8px}
+#items button{width:max-content;flex:none;display:block;border:1px solid var(--line);border-radius:8px;padding:8px}
+#items button .tag{margin-top:5px;text-align:center}
+#items button[aria-current=true]{border-color:var(--teal)}
+figure{padding:12px}.controls input{width:69px}
+}
+@media(max-width:440px){
+td,th{padding:5px 2px}td{font-size:13px}td span{display:block}#explorer{scroll-margin:5px}.controls{gap:7px}
+#balance{min-height:0}.chip{font-size:12px}
+}
+@media print{
+header,.list,.tools,.controls,.page{display:none}
+body{background:white}.work{display:block}.summary,figure{print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<header><nav>
+<a class="brand" href="#overview"><svg viewBox="0 0 36 36" aria-hidden="true">
+<rect width="36" height="36" rx="10" fill="#122d38"/><circle cx="14" cy="18" r="8" fill="none" stroke="#80e3c2" stroke-width="3"/><circle cx="22" cy="18" r="8" fill="none" stroke="#fff" stroke-width="3"/>
+</svg>SplitLens</a>
+<a href="#balance">Balance</a><a href="#explorer">Components</a>
+</nav></header>
+<main id="overview">
+<div class="line"><h1>Partition review</h1><span class="chip passed">Re-audit passed</span></div>
+<div class="summary">
+<section class="main" aria-label="Split size and re-audit">
+<div class="line"><div><div class="eyebrow">Evaluation share</div><div class="number">25.0%</div></div>
+<div><strong>Target 25%</strong><div class="hint">6 of 24 rows</div></div></div>
+<div class="columns"><span><strong>18</strong> train</span><span><strong>6</strong> evaluation</span></div>
+<div class="track"><div style="width:25.000000%"></div></div>
+<p>0 of 6 evaluation rows matched training data on the enabled checks.</p>
+<div class="metrics"><span><b>13</b> components</span><span><b>16</b> linked rows</span><span><b>8</b> in the largest</span></div>
+</section>
+<section id="balance" aria-labelledby="balance-title">
+<div class="line"><h2 id="balance-title">Label balance</h2><span class="hint">Total variation 16.7%</span></div>
+
+<div id="classTable" hidden>
+<table aria-label="Label frequencies within each split"><thead><tr><th>Label</th><th>Train</th><th>Eval</th><th>Gap (pp)</th></tr></thead><tbody id="labelRows"></tbody></table>
+<p class="hint">Gap equals evaluation share minus training share in percentage points. Choose a label to find its components.</p>
+<div class="page" id="labelPages" hidden><button id="labelPrev">Previous</button><span id="labelRange"></span><button id="labelNext">Next</button></div>
+</div>
+<p id="noLabels" class="hint" hidden>Use <code>--label</code> when partitioning to measure how the class distribution changes.</p>
+<noscript>Enable JavaScript to inspect individual labels and trace linked source rows.</noscript>
+</section>
+</div>
+<aside><h2>Check before use</h2><ul><li>Some components can only fit on the larger side.</li><li>All rows for L2 belong to one component. This label cannot appear in both splits.</li><li>Label total variation is at least 0.10. Inspect the class mix before evaluation.</li></ul></aside>
+<section id="explorer" aria-labelledby="explore-title">
+<div class="top">
+<div class="line"><h2 id="explore-title">Why rows stay together</h2><div class="identity" aria-label="Enabled checks"><span class="tag exact">Exact text</span><span class="tag near">Near text</span><span class="tag id">Shared ID</span><span class="tag group">Shared group</span></div></div>
+<p class="hint">Character trigram Dice ≥ 0.75 for texts of at least 12 normalized characters.</p>
+<div class="tools" role="group" aria-label="Component filters" hidden>
+<input id="find" type="search" inputmode="numeric" aria-label="Source row number" placeholder="Source row #">
+<select id="split" aria-label="Filter by split"><option value="">Both splits</option><option value="eval">Evaluation</option><option value="train">Training</option></select>
+<select id="type" aria-label="Filter by recorded link"><option value="">All components</option><option value="linked">Linked rows only</option><option value="one">Single rows only</option></select>
+<select id="class" aria-label="Filter by label" hidden><option value="">All labels</option></select>
+<button id="reset">Reset filters</button>
+</div>
+</div>
+<div id="empty" role="status" hidden>No matching component. Check the source row number or reset the filters.</div>
+<div class="work" id="work" hidden>
+<div class="list"><div class="line"><span class="eyebrow">Components</span><small id="range" aria-live="polite"></small></div>
+<div id="items" role="group" aria-label="Select a component"></div>
+<div class="page" id="pages"><button id="prev">Previous</button><button id="next">Next</button></div>
+</div>
+<section id="detail" aria-labelledby="name">
+<div class="line"><h3 id="name" aria-live="polite"></h3><span id="where" class="tag"></span></div>
+<p class="hint" id="scope"></p>
+<div id="connected">
+<div class="controls" role="group" aria-label="Trace two source rows">
+<label>From # <input id="from" type="text" inputmode="numeric"></label>
+<label>To # <input id="to" type="text" inputmode="numeric"></label>
+<button id="trace" class="primary">Trace path</button><button id="longest" class="secondary">Longest path</button>
+</div>
+<p role="alert" id="error" class="alert" hidden></p>
+<figure>
+<figcaption id="chainCaption" aria-live="polite"></figcaption>
+<div class="trail" id="chain"></div>
+<div class="page" id="chainPages"><button id="chainPrev">Previous</button><small id="chainRange"></small><button id="chainNext">Next</button></div>
+</figure>
+<p class="hint" id="branchHint"></p>
+<details id="all"><summary id="allTitle"></summary>
+<div id="allRows" class="hint"></div>
+<table aria-label="All retained links"><thead><tr><th>Source rows</th><th>Link</th><th>Dice</th></tr></thead><tbody id="edges"></tbody></table>
+<div class="page" id="edgePages"><button id="edgePrev">Previous</button><small id="edgeRange"></small><button id="edgeNext">Next</button></div>
+</details>
+</div>
+</section>
+</div>
+</section>
+<footer class="hint">Source numbers count data rows from one. A component stays in one split even when only its neighbors match directly. The re-audit tests the enabled rules on the exported files. It cannot rule out other forms of leakage.<br>SplitLens 0.5.0 · Seed 73129 · Keep row numbers and label codes private where needed.</footer>
+</main>
+<template id="data">{"groups":[[1,"train",[1,2,3,4,5,6,7,8],[[1,2,"group",null],[2,3,"id",null],[4,5,"group",null],[5,6,"exact",null],[6,7,"group",null],[3,4,"near",0.854839],[7,8,"near",0.857143]]],[9,"train",[9,10],[[9,10,"group",null]]],[11,"train",[11,12],[[11,12,"near",0.924528]]],[13,"train",[13,14],[[13,14,"id",null]]],[15,"eval",[15,16],[[15,16,"exact",null]]],[17,"eval",[17],[]],[18,"train",[18],[]],[19,"eval",[19],[]],[20,"train",[20],[]],[21,"train",[21],[]],[22,"eval",[22],[]],[23,"eval",[23],[]],[24,"train",[24],[]]],"labels":[["L1",4,2],["L2",3,0],["L3",5,2],["L4",6,2]],"classes":{"1":"L1","2":"L2","3":"L2","4":"L2","5":"L3","6":"L3","7":"L4","8":"L4","9":"L3","10":"L4","11":"L1","12":"L1","13":"L3","14":"L3","15":"L4","16":"L4","17":"L1","18":"L4","19":"L3","20":"L1","21":"L4","22":"L3","23":"L1","24":"L4"},"titles":{"exact":"Exact text","near":"Near text","id":"Shared ID","group":"Shared group"}}</template>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+const {groups, labels, classes, titles} = JSON.parse(byId('data').content.textContent);
+const train = 18, evaluation = 6;
+const number = n => n.toLocaleString('en-US');
+const part = split => split === 'train' ? 'Training' : 'Evaluation';
+const count = (n, noun) => number(n) + ' ' + noun + (n === 1 ? '' : 's');
+function make(tag, text, style = '') {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  node.className = style;
+  return node;
+}
+function range(start, visible, n) {
+  return number(start + 1) + '–' + number(Math.min(start + visible, n)) + ' of ' + number(n);
+}
+function pages(prefix, start, visible, total) {
+  byId(prefix + 'Pages').hidden = total <= visible;
+  byId(prefix + 'Prev').disabled = !start;
+  byId(prefix + 'Next').disabled = start + visible >= total;
+  byId(prefix + 'Range').textContent = range(start, visible, total);
+}
+function reset() {
+  for (const field of ['find', 'split', 'type', 'class']) byId(field).value = '';
+}
+function share(value, total) {
+  const cell = make('td', number(value) + ' ', value ? '' : 'missing');
+  cell.append(make('span', '(' + (100 * value / total).toFixed(1) + '%)'));
+  return cell;
+}
+const gap = row => 100 * (row[2] / evaluation - row[1] / train);
+const absent = row => !row[1] || !row[2];
+let labelStart = 0;
+function showLabels() {
+  const rows = byId('labelRows');
+  rows.replaceChildren();
+  for (const entry of labels.slice(labelStart, labelStart + 4)) {
+    const [code, a, b] = entry, delta = gap(entry);
+    const row = document.createElement('tr');
+    const cell = document.createElement('td');
+    const btn = make('button', code);
+    btn.onclick = () => {
+      reset();
+      byId('class').value = code;
+      filter();
+      byId('explorer').scrollIntoView({block: 'start'});
+      byId('class').focus({preventScroll:true});
+    };
+    cell.append(btn);
+    row.append(cell, share(a, train), share(b, evaluation),
+      make('td', (delta > 0 ? '+' : '') + delta.toFixed(1), absent(entry) ? 'missing' : ''));
+    rows.append(row);
+  }
+  pages('label', labelStart, 4, labels.length);
+}
+if (labels.length) {
+  byId('class').hidden = byId('classTable').hidden = false;
+  const options = document.createDocumentFragment();
+  for (const [code] of labels) options.append(new Option(code, code));
+  byId('class').append(options);
+  labels.sort((a,b) => absent(b) - absent(a) || Math.abs(gap(b)) - Math.abs(gap(a)));
+  showLabels();
+  byId('labelPrev').onclick = () => { labelStart -= 4; showLabels(); };
+  byId('labelNext').onclick = () => { labelStart += 4; showLabels(); };
+} else byId('noLabels').hidden = false;
+
+// Each retained link joins two previously separate components. The resulting
+// witness tree supplies a unique route for any two rows, even through branches.
+let current, graph, trail, edges, sought, edgeStart, chainStart, chainSize;
+function walk(start) {
+  const seen = new Map([[start, null]]);
+  const queue = [start];
+  for (let i = 0; i < queue.length; i++) {
+    const here = queue[i];
+    for (const [next, link] of graph.get(here)) {
+      if (!seen.has(next)) {
+        seen.set(next, [here, link]);
+        queue.push(next);
+      }
+    }
+  }
+  return {last:queue[queue.length - 1], seen};
+}
+function showChain() {
+  if (!trail || byId('work').hidden) return;
+  const view = byId('chain');
+  // A page shares one endpoint with the next page so every link is visible.
+  const digits = String(train + evaluation).length;
+  const size = Math.max(1, Math.floor((view.clientWidth - 46) / (97 + 7 * Math.max(digits - 3, 0))));
+  if (size !== chainSize) chainStart = Math.floor(chainStart / size) * size;
+  chainSize = size;
+  const stop = Math.min(trail.length - 1, chainStart + size);
+  view.replaceChildren();
+  for (let i = chainStart; i <= stop; i++) {
+    const r = trail[i];
+    if (i > chainStart) {
+      const [,,kind,score] = edges[i - 1];
+      const names = {group:'Group', id:'ID', exact:'Exact', near:'Near'};
+      const text = names[kind] + (score == null ? '' : ' ' + score.toFixed(3));
+      const line = make('div', '', 'edge');
+      line.append(make('span', text, 'tag ' + kind));
+      view.append(line);
+    }
+    const node = make('div', '', 'point');
+    const end = i === 0 || i === trail.length - 1;
+    node.append(make('b', '#' + r, (end ? 'end' : '') + (sought === r ? ' sought' : '')));
+    node.append(make('span', classes[r] || 'Row'));
+    view.append(node);
+  }
+  pages('chain', chainStart, size, edges.length);
+}
+function trace(a, b) {
+  const error = byId('error');
+  error.hidden = graph.has(a) && graph.has(b) && a !== b;
+  if (!error.hidden) {
+    const outside = [a, b].find(r => !graph.has(r));
+    const group = groups.find(g => g[2].includes(outside));
+    error.textContent = group ?
+      'Row #' + outside + ' belongs to component ' + group[0] + ' (' + part(group[1]) + '). Choose rows from this component.' :
+      'Choose two different source rows in this component. See the row list below.';
+    return;
+  }
+  byId('from').value = a;
+  byId('to').value = b;
+  const {seen} = walk(a);
+  edges = [];
+  trail = [b];
+  while (b !== a) {
+    const [previous, link] = seen.get(b);
+    edges.push(link);
+    trail.push(previous);
+    b = previous;
+  }
+  trail.reverse();
+  edges.reverse();
+  const off = current[2].length - trail.length;
+  byId('chainCaption').textContent = 'Row #' + a + ' to #' + trail[trail.length - 1] + ' · ' +
+      count(edges.length, 'recorded link') + (off ? ' · ' + count(off, 'row') + ' off this path' : '');
+  byId('branchHint').textContent = 'The saved links explain connectivity. Other pairs may also match.' +
+      (edges.some(link => link[2] === 'near') ? ' Near scores show Dice similarity.' : '');
+  chainStart = 0;
+  showChain();
+}
+function longest() {
+  const a = walk(current[2][0]).last, b = walk(a).last;
+  trace(Math.min(a,b), Math.max(a,b));
+}
+function showEdges() {
+  const rows = byId('edges');
+  rows.replaceChildren();
+  for (const [a,b,kind,score] of current[3].slice(edgeStart, edgeStart + 8)) {
+    const row = document.createElement('tr');
+    row.append(make('td', '#' + a + ' ↔ #' + b), make('td', titles[kind]),
+      make('td', score == null ? '—' : score.toFixed(4)));
+    rows.append(row);
+  }
+  pages('edge', edgeStart, 8, current[3].length);
+}
+function selectGroup(group) {
+  current = group;
+  const [id, split, rows, links] = group;
+  for (const btn of byId('items').children) btn.setAttribute('aria-current', String(btn.value === String(id)));
+  byId('name').textContent = 'Component ' + id + ' · ' + count(rows.length, 'row');
+  byId('where').textContent = part(split);
+  byId('where').className = 'tag ' + split;
+  byId('scope').textContent = links.length ?
+    'Trace how two source rows are connected through shared keys or text.' :
+    'Source row #' + rows[0] + (classes[rows[0]] ? ' · ' + classes[rows[0]] : '') + ' has no links under the enabled checks.';
+  byId('connected').hidden = !links.length;
+  byId('all').open = false;
+  trail = null;
+  if (!links.length) return;
+  byId('allTitle').textContent = 'All source rows and ' + count(links.length, 'recorded link');
+  byId('allRows').textContent = rows.map(r => '#' + r + (classes[r] ? ' (' + classes[r] + ')' : '')).join(', ');
+  graph = new Map(rows.map(r => [r, []]));
+  for (const link of links) {
+    const [a,b] = link;
+    graph.get(a).push([b,link]);
+    graph.get(b).push([a,link]);
+  }
+  edgeStart = 0;
+  showEdges();
+  if (sought) trace(sought, walk(sought).last);
+  else longest();
+}
+let filtered, start;
+const perPage = 5;
+function showPage() {
+  byId('empty').hidden = filtered.length !== 0;
+  byId('work').hidden = !filtered.length;
+  if (!filtered.length) return;
+  byId('range').textContent = range(start, perPage, filtered.length);
+  byId('pages').hidden = filtered.length <= perPage;
+  byId('prev').disabled = !start;
+  byId('next').disabled = start + perPage >= filtered.length;
+  const list = byId('items');
+  list.replaceChildren();
+  list.scrollLeft = 0;
+  for (const group of filtered.slice(start, start + perPage)) {
+    const [id, split, rows] = group;
+    const btn = make('button', '');
+    btn.value = id;
+    const label = make('span', '');
+    label.append(make('b', 'Component ' + id), make('small', count(rows.length,'row')));
+    btn.append(label, make('span', part(split), 'tag ' + split));
+    btn.onclick = () => selectGroup(group);
+    list.append(btn);
+  }
+  selectGroup(filtered[start]);
+}
+function rowNumber(field) {
+  const value = byId(field).value.trim();
+  return !value || /[^0-9]/.test(value) ? NaN : Number(value);
+}
+function filter() {
+  const split = byId('split').value, kind = byId('type').value, label = byId('class').value;
+  sought = byId('find').value.trim() ? rowNumber('find') : null;
+  filtered = groups.filter(([,side,rows,links]) =>
+    (!split || side === split) &&
+    (sought === null || rows.includes(sought)) &&
+    (!label || rows.some(r => classes[r] === label)) &&
+    (!kind || (kind === 'linked' ? links.length > 0 : kind === 'one' ? !links.length :
+      links.some(link => link[2] === kind))));
+  start = 0;
+  showPage();
+}
+groups.sort((a,b) => b[2].length - a[2].length || a[0] - b[0]);
+for (const [kind,title] of Object.entries(titles))
+  if (groups.some(g => g[3].some(link => link[2] === kind)))
+    byId('type').append(new Option(title + ' link', kind));
+document.querySelector('.tools').hidden = false;
+byId('prev').onclick = () => { start -= perPage; showPage(); };
+byId('next').onclick = () => { start += perPage; showPage(); };
+byId('edgePrev').onclick = () => { edgeStart -= 8; showEdges(); };
+byId('edgeNext').onclick = () => { edgeStart += 8; showEdges(); };
+byId('chainPrev').onclick = () => { chainStart -= chainSize; showChain(); };
+byId('chainNext').onclick = () => { chainStart += chainSize; showChain(); };
+byId('longest').onclick = longest;
+byId('trace').onclick = () => trace(rowNumber('from'), rowNumber('to'));
+for (const key of ['from','to']) byId(key).onkeydown = e => { if (e.key === 'Enter') byId('trace').click(); };
+for (const key of ['type','class','split']) byId(key).onchange = filter;
+byId('find').oninput = filter;
+byId('reset').onclick = () => { reset(); filter(); };
+window.addEventListener('resize', showChain);
+filter();
+</script>
+</body></html>

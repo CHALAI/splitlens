@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <title>SplitLens · Shared text review</title>
+  <meta name="description" content="Inspect a chronological text split, follow evidence across groups and preview how ignoring shared messages changes training exposure. Runs locally.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="sample.js"></script>
+  <script defer src="input.js"></script>
+  <script defer src="graph.js"></script>
+  <script defer src="review.js"></script>
+</head>
+<body>
+<svg class="library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+  <symbol id="right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="upload" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></symbol>
+  <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+  <symbol id="file" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18m-12 0v10M3 15h18"/></symbol>
+  <symbol id="switch" viewBox="0 0 24 24"><path d="M3 7h4m5 0h9M3 17h9m5 0h4"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="M5 5 19 19M5 19 19 5"/></symbol>
+  <symbol id="external" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+  <symbol id="lock" viewBox="0 0 24 24"><path d="M7 11V8a5 5 0 0 1 10 0v3m-5 4v2"/><rect x="4" y="11" width="16" height="10" rx="2"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M2 12h19m-7-7 7 7-7 7"/></symbol>
+</svg>
+<header>
+  <nav class="row shell" aria-label="Main">
+    <div class="logo row">
+      <svg viewBox="0 0 36 36" width="36" height="36" fill="none" aria-hidden="true">
+        <rect width="36" height="36" rx="10" fill="#103c3f"/>
+        <path d="M16 7a11 11 0 0 0 0 22z" fill="#6ce1b8"/>
+        <path d="M20 7a11 11 0 0 1 0 22z" fill="#fff"/>
+        <path d="M20 13a5 5 0 0 1 0 10z" fill="#103c3f"/>
+      </svg>SplitLens
+    </div>
+    <button class="text" id="method">How it works</button>
+    <a href="#examples" class="navlink">Reports</a>
+    <a href="https://github.com/CHALAI/splitlens" target="_blank" rel="noopener" class="navlink">GitHub <svg class="icon"><use href="#external"/></svg></a>
+    <button class="primary" id="open"><svg class="icon"><use href="#upload"/></svg>Open data</button>
+  </nav>
+</header>
+<noscript>Enable JavaScript to analyze your data locally.</noscript>
+<main class="shell">
+  <div class="intro row">
+    <div>
+      <h1>Shared text review</h1>
+      <p>Which messages connect training rows to future evaluation data?</p>
+    </div>
+    <div class="actions row">
+      <button id="import"><svg class="icon"><use href="#upload"/></svg>Import review</button>
+      <button id="export"><svg class="icon"><use href="#download"/></svg>Export review</button>
+    </div>
+  </div>
+  <p role="alert" class="error" id="fatal" hidden></p>
+  <section class="source row card" aria-label="Current data">
+    <div class="dataset row">
+      <svg class="icon"><use href="#file"/></svg>
+      <strong id="filename"></strong><span class="badge" id="sample">Sample</span>
+    </div>
+    <div class="counts row">
+      <span><i class="train"></i><b id="train"></b> train</span>
+      <span><i class="gap"></i><b id="gap"></b> gap</span>
+      <span><i class="eval"></i><b id="eval"></b> eval</span>
+    </div>
+    <button class="text" id="split" title="Edit field mapping, evaluation cutoff or gap"><svg class="icon"><use href="#switch"/></svg><span id="date"></span></button>
+  </section>
+  <p id="warning" class="hint" hidden></p>
+
+  <div class="workspace">
+    <section class="queue card" aria-labelledby="queue-title" id="queue">
+      <div class="panel-title row">
+        <h2 id="queue-title">Review queue <span id="total"></span></h2>
+        <select aria-label="Filter by decision" id="filter">
+          <option value="all">All texts</option><option value="undecided">Undecided</option>
+          <option value="ignore">Ignored</option><option value="keep">Kept</option>
+        </select>
+      </div>
+      <p class="desc">Ranked by training rows disconnected from evaluation when each text is ignored on its own.</p>
+      <div class="colhead row"><span>Shared text</span><span>Impact ↓</span></div>
+      <div id="items"></div>
+      <div class="progress row"><progress id="progress" max="1" value="0"></progress><span id="done"></span></div>
+    </section>
+
+    <section class="review card" id="detail" aria-labelledby="excerpt">
+      <div class="panel-title row">
+        <span class="eyebrow" id="rank"></span>
+        <span id="state" class="badge"></span>
+        <div class="pager row">
+          <button class="small" id="previous" aria-label="Previous text"><svg class="icon"><use href="#left"/></svg></button>
+          <button class="small" id="next" aria-label="Next text"><svg class="icon"><use href="#right"/></svg></button>
+        </div>
+      </div>
+      <h2 id="excerpt" dir="auto"></h2>
+      <div class="summary row">
+        <span id="stats"></span>
+        <button id="matches" class="text">View matches <svg class="icon"><use href="#right"/></svg></button>
+      </div>
+
+      <section class="compare">
+        <div class="row"><h3>Training rows linked to evaluation</h3><span class="badge" id="reduction"></span></div>
+        <div class="bars">
+          <span>With text</span><div class="strip" id="bar-with" aria-hidden="true"></div><b id="before"></b>
+          <span>Ignored</span><div class="strip" id="bar-without" aria-hidden="true"></div><b id="after"></b>
+        </div>
+        <div class="explain row"><span id="preview"></span><a href="#coverage">Coverage ↓</a></div>
+      </section>
+
+      <section class="evidence">
+        <div class="row"><h3 id="path-title">Evidence path</h3>
+          <button class="text" id="paths">Inspect rows <svg class="icon"><use href="#right"/></svg></button>
+        </div>
+        <div id="chain"></div>
+      </section>
+      <form id="decision">
+        <fieldset>
+          <legend>Review decision</legend>
+          <div class="radios">
+            <label><input type="radio" name="action" value="ignore">Ignore text</label>
+            <label><input type="radio" name="action" value="keep">Keep text</label>
+            <label><input type="radio" name="action" value="undecided">Undecided</label>
+          </div>
+        </fieldset>
+        <div class="note row">
+          <textarea rows="2" maxlength="2000" id="reason" aria-label="Reason for decision" placeholder="Reason for keeping or ignoring this text"></textarea>
+          <button type="submit" class="primary">Apply</button>
+        </div>
+        <p id="decision-help" class="fine">Ignoring a text removes its links. All rows and group links stay in place.</p>
+        <p id="decision-error" class="error" role="alert" hidden></p>
+      </form>
+    </section>
+    <div class="empty card" id="empty" hidden></div>
+  </div>
+
+  <section class="coverage card" id="coverage" aria-label="Review outcome and label coverage">
+    <h2>Applied decisions</h2>
+    <div id="result" class="row"></div>
+    <p id="base-info"></p>
+    <div id="labels">
+      <h3>Training label coverage</h3>
+      <p>Counts below show how many training rows would remain if you removed every row still connected to evaluation. The preview varies only the selected text.</p>
+      <div id="label-pager" class="row pagelist" hidden>
+        <input type="search" id="find-label" placeholder="Find a label" aria-label="Find a label" maxlength="128">
+        <span id="label-range"></span>
+        <button id="back-label" class="small" aria-label="Previous labels"><svg class="icon"><use href="#left"/></svg></button>
+        <button id="more-label" class="small" aria-label="Next labels"><svg class="icon"><use href="#right"/></svg></button>
+      </div>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Label</th><th>Original<br>train</th><th>With<br>text</th><th>Text<br>ignored</th><th>Applied</th><th>Eval</th></tr></thead>
+          <tbody id="coverage-rows"></tbody>
+        </table>
+      </div>
+      <p id="labels-note" class="fine"></p>
+    </div>
+  </section>
+  <aside class="row private">
+    <svg class="icon"><use href="#lock"/></svg>
+    <p>Analysis stays in this tab. Export your review before closing it. Review files include your reasons, field names and a data fingerprint. Keep them private.</p>
+  </aside>
+</main>
+<footer id="examples">
+  <div class="shell">
+    <h2>Explore sample reports</h2>
+    <nav class="row" aria-label="Example reports">
+      <a href="./temporal.html" target="_blank" rel="noopener">Temporal split ↗</a>
+      <a href="./bridges.html" target="_blank" rel="noopener">Group policies ↗</a>
+      <a href="./partition.html" target="_blank" rel="noopener">Partition ↗</a>
+      <a href="./sensitivity.html" target="_blank" rel="noopener">Threshold sensitivity ↗</a>
+      <a href="./splitlens.html" target="_blank" rel="noopener">Near matches ↗</a>
+    </nav>
+    <div class="row credits"><b>SplitLens</b><span>MIT license</span><a href="https://github.com/CHALAI/splitlens" rel="noopener" target="_blank">Source on GitHub ↗</a></div>
+  </div>
+</footer>
+
+<dialog id="settings" aria-labelledby="settings-title">
+  <div class="dialog-top row"><h2 id="settings-title">Set up your split</h2><button class="small close" aria-label="Close"><svg class="icon"><use href="#close"/></svg></button></div>
+  <p>Choose UTF-8 CSV with a header or flat JSONL. Your file stays in this browser.</p>
+  <input type="file" id="upload-data" accept=".csv,.jsonl" aria-label="Choose CSV or JSONL data">
+  <div class="row fileinfo"><strong id="pending"></strong><button id="demo" class="text">Use sample</button><button id="getcsv" class="text">Get sample CSV</button></div>
+  <form id="config">
+    <div class="fields">
+      <label>Time<select id="map-time" required></select></label>
+      <label>Group ID<select id="map-group" required></select></label>
+      <label>Text<select id="map-text" required></select></label>
+      <label>Label (optional)<select id="map-label"></select></label>
+      <label>Evaluation starts<input id="cutoff" type="text" placeholder="YYYY-MM-DD" required maxlength="32"></label>
+      <label>Gap in days<input id="gap-days" type="number" min="0" step="1" max="3652058" value="0" required></label>
+    </div>
+    <p class="fine">Use YYYY-MM-DD (midnight UTC) or ISO time with seconds and a zone, such as 2025-06-16T12:00:00Z. The gap immediately precedes evaluation.</p>
+    <details><summary>File limits and accepted fields</summary>
+      <p>Up to 2 MiB, 5,000 records and 64 columns. Use unique names of up to 128 characters and fields of up to 16,384 characters. Repeated keys can expand input up to a 16 MiB limit.</p>
+      <p>JSONL needs one flat object per line with strings, safe integers, booleans or null. Use strings for text and time. Groups and labels also accept integers. Select a label only if every record has one. Empty groups and text create no links for that field.</p>
+    </details>
+    <p class="error" id="setup-error" role="alert" hidden></p>
+    <button class="primary" id="run">Analyze split <svg class="icon"><use href="#arrow"/></svg></button>
+  </form>
+</dialog>
+<dialog id="guide" aria-labelledby="guide-title">
+  <div class="dialog-top row"><h2 id="guide-title">How it works</h2><button class="small close" aria-label="Close"><svg class="icon"><use href="#close"/></svg></button></div>
+  <h3>Keep the future fixed</h3>
+  <p>Rows on or after the cutoff form evaluation. Earlier rows outside the gap form training. Every row, including a gap row, can connect other records. A connection is evidence to review. It cannot establish a score change or prove leakage.</p>
+  <h3>Inspect one message</h3>
+  <p>Rows link by a shared group ID or equal text after Unicode NFKC normalization, case folding and whitespace collapse. Punctuation stays. Group IDs are trimmed and case-sensitive. A blank ID gets its own group. Row numbers start at 1 in file order.</p>
+  <p>Each queue score counts the training rows that lose every route to evaluation when just that text is ignored. Ties favor more groups, then the earliest row. Ignoring a text affects every occurrence. The preview includes your other applied decisions.</p>
+  <h3>Try two paths</h3>
+  <p>In the sample, ignore “Please call on arrival” and apply a reason. Then inspect “Leave at reception”. The same accounts share both messages, so ignoring either one alone changes nothing. Together they disconnect three rows.</p>
+  <h3>Record your reasoning</h3>
+  <p>Ignore a generic template only if it should not count as evidence for your task. Keep meaningful matches. Undecided texts stay active. Apply each decision, then export the review to resume with the same data, fields and cutoff. The optional label changes only the coverage view.</p>
+  <p class="fine">Dates use UTC. New Unicode characters can differ across browser and Python versions. Large files, approximate matching and materializing a split require the Python CLI.</p>
+</dialog>
+<dialog id="inspect" aria-labelledby="inspect-title">
+  <div class="dialog-top row"><h2 id="inspect-title">Inspect rows</h2><button class="small close" aria-label="Close"><svg class="icon"><use href="#close"/></svg></button></div>
+  <div id="evidence-controls"></div><div id="records"></div>
+  <div class="row pagelist"><button id="back">Previous</button><span id="slice"></span><button id="more">Next</button></div>
+</dialog>
+<input type="file" id="review-file" accept=".json" hidden>
+<div id="notice" role="status"></div>
+</body>
+</html>

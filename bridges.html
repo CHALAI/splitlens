@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'">
+<title>SplitLens · Text bridges across groups</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#13313b;background:#f2f7f8;font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1070px;margin:auto;padding:28px 3%}header,section{border-radius:15px;padding:20px 24px;overflow-wrap:anywhere}
+header{background:#102f3b;color:#fff}header small{color:#c6dbdf}header b,header strong{color:#9fe5d3}
+header b{font-size:12px;letter-spacing:1px}h1,h2,p,ol{margin:0 0 8px}h1{font-size:clamp(23px,3vw,30px);letter-spacing:-.03em}
+h2{font-size:20px}section{margin:15px 0;background:white;border:1px solid #d5e2e4}
+section p,footer,thead{color:#506873;font-size:14px}table{width:100%;border-collapse:collapse;text-align:left}
+td,th,li{border-bottom:1px solid #dfebed;padding:11px 8px}tr:last-child>*{border:0}
+.track,i{height:7px;border-radius:4px;background:#e4edf1}.track{margin-top:6px}
+i{display:block;background:#28649e}.eval i{background:#096953}ol{padding-left:22px}
+@media(max-width:840px){header,section{padding:15px}table,tbody,tr,td,th{display:block}thead{display:none}
+tr{border-top:1px solid #d5e2e4;padding:8px 0}td,th{border:0;padding:4px 0}
+td::before{content:attr(data-label);float:left;color:#506873;font-size:13px}
+td{text-align:right}td::before,th{text-align:left}}
+@media print{body,header{color:#13313b;background:white}header b,header strong,header small{color:inherit}
+tr,li{break-inside:avoid}}
+</style><main><header><b>SplitLens &nbsp; / &nbsp; TEMPORAL DIAGNOSTIC</b>
+<h1>Which exact texts connect groups?</h1>
+<p>Groups alone put <strong>5.0%</strong> of training rows at risk.
+With all exact text links, <strong>10.0%</strong> are at risk.</p>
+<small>20 eligible training rows before 2025-06-14T00:00:00Z ·
+3 in the gap · 9 evaluation rows from 2025-06-16T00:00:00Z</small></header>
+<section><h2>Compare the same rows under six link rules</h2>
+<p>Every rule keeps all group links. Each limit counts distinct groups sharing a normalized text
+across the entire input. A text over the limit contributes no links in that comparison.</p>
+<p>A component spanning both windows puts its training rows at risk and exposes its evaluation rows.
+Gap rows can connect the two sides. Bars show 0–100% of each window.</p>
+<table><thead><tr><th>Exact text rule</th><th>Texts linking groups</th><th>Training at risk</th>
+<th>Evaluation exposed</th><th>Largest component (rows)</th></tr></thead><tbody><tr><th scope="row">Groups only</th>
+        <td data-label="Texts linking groups">0</td>
+        <td data-label="Training at risk"><b>1</b> · 5.0%<div class="track"><i style="width:5.000000%"></i></div></td>
+        <td class="eval" data-label="Evaluation exposed"><b>1</b> · 11.1%<div class="track"><i style="width:11.111111%"></i></div></td>
+        <td data-label="Largest component (rows)">2</td></tr><tr><th scope="row">Up to 2 groups</th>
+        <td data-label="Texts linking groups">2</td>
+        <td data-label="Training at risk"><b>2</b> · 10.0%<div class="track"><i style="width:10.000000%"></i></div></td>
+        <td class="eval" data-label="Evaluation exposed"><b>3</b> · 33.3%<div class="track"><i style="width:33.333333%"></i></div></td>
+        <td data-label="Largest component (rows)">3</td></tr><tr><th scope="row">Up to 3 groups</th>
+        <td data-label="Texts linking groups">2</td>
+        <td data-label="Training at risk"><b>2</b> · 10.0%<div class="track"><i style="width:10.000000%"></i></div></td>
+        <td class="eval" data-label="Evaluation exposed"><b>3</b> · 33.3%<div class="track"><i style="width:33.333333%"></i></div></td>
+        <td data-label="Largest component (rows)">3</td></tr><tr><th scope="row">Up to 5 groups</th>
+        <td data-label="Texts linking groups">2</td>
+        <td data-label="Training at risk"><b>2</b> · 10.0%<div class="track"><i style="width:10.000000%"></i></div></td>
+        <td class="eval" data-label="Evaluation exposed"><b>3</b> · 33.3%<div class="track"><i style="width:33.333333%"></i></div></td>
+        <td data-label="Largest component (rows)">3</td></tr><tr><th scope="row">Up to 10 groups</th>
+        <td data-label="Texts linking groups">2</td>
+        <td data-label="Training at risk"><b>2</b> · 10.0%<div class="track"><i style="width:10.000000%"></i></div></td>
+        <td class="eval" data-label="Evaluation exposed"><b>3</b> · 33.3%<div class="track"><i style="width:33.333333%"></i></div></td>
+        <td data-label="Largest component (rows)">3</td></tr><tr><th scope="row">All exact texts</th>
+        <td data-label="Texts linking groups">2</td>
+        <td data-label="Training at risk"><b>2</b> · 10.0%<div class="track"><i style="width:10.000000%"></i></div></td>
+        <td class="eval" data-label="Evaluation exposed"><b>3</b> · 33.3%<div class="track"><i style="width:33.333333%"></i></div></td>
+        <td data-label="Largest component (rows)">3</td></tr></tbody></table></section>
+<section><h2>Texts shared by the most groups</h2>
+<p>Inspect up to ten texts using the first source row from each of up to eight distinct groups.
+Count records from one, skipping blank lines and the CSV header. Other paths can connect the same groups.</p>
+<ol><li><b>2 groups</b> · Rows 6, 25</li><li><b>2 groups</b> · Rows 27, 28</li></ol></section>
+<footer><p>This comparison changes no data. Limiting links can hide genuine overlap.
+The full comparison uses normalized exact text and groups only.</p>
+<p>Missing groups (each treated separately) · 0.
+Empty texts (no text links) · 0. SplitLens 0.5.0 ·
+Unicode 14.0.0</p></footer></main></html>

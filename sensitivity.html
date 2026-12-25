@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'">
+<title>SplitLens · Holdout sensitivity</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#132e39;background:#f3f7f8;font:15px/1.54 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1140px;margin:auto;padding:30px 4% 50px}header{padding:24px;background:#112f3a;color:white;border-radius:14px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(24px,4vw,32px);letter-spacing:-.03em;margin:6px 0}
+h2{font-size:21px;margin:24px 0 4px}h3{font-size:17px}strong,header b{color:#a1ead7}
+header b{letter-spacing:1px;font-size:13px}header small{color:#cbdee4;display:block;margin-top:14px}
+small,section p,footer{color:#506776;font-size:14px}section p{margin-bottom:16px}
+article{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:12px 24px;align-items:center;background:white;padding:17px 21px;
+border:1px solid #d7e2e5;margin:10px 0;border-radius:12px;break-inside:avoid}
+article>*{min-width:0}.line,.metadata{display:flex;flex-wrap:wrap;gap:5px 15px;font-size:14px;align-items:center}
+.line{justify-content:space-between}.metadata{border-top:1px solid #e5edef;grid-column:1/-1;padding-top:10px;color:#506776;font-size:13px}
+.metadata b{color:#132e39}.bar,i{height:10px;border-radius:4px;background:#e1eaef}i{display:block;background:#315e98}.bar{margin-top:6px}
+.match b,.blocked{color:#8c4810}.match i{background:#ad5d16}.clear b{color:#096651}.blocked p{grid-column:2/-1}
+footer p{margin-top:9px}@media(max-width:840px){article{grid-template-columns:1fr;padding:16px}.blocked p{grid-column:auto}header{padding:18px}}
+@media print{body{background:white}header{color:#132e39;background:white;padding:0}header b,header strong,header small{color:inherit}}
+</style><main><header><b>SplitLens &nbsp; / &nbsp; HOLDOUT SENSITIVITY</b>
+<h1>How much overlap reaches evaluation?</h1><p>The baseline exposes <strong>2 of 6</strong> evaluation rows to a training match at Dice ≥ 0.75.</p>
+<small>24 source rows · Target 6 evaluation rows ·
+Seed 73129 · Always protect exact text, ID, group</small></header>
+<section><h2>Compare the split policies at one cutoff</h2>
+<p>Each policy creates its own split. Linked rows belong to a component of two or more rows.
+Exposed evaluation rows have at least one training match at the same reference cutoff of 0.75.
+Bars span 0–100% for linked rows and 0–33.33% for exposure.</p>
+<article>
+    <div><h3>Exact only</h3><small>16 components · Largest 4 rows</small></div>
+    <div><div class="line"><span>Linked rows</span><b>54.2%</b></div>
+    <div class="bar"><i style="width:54.166667%"></i></div></div>
+    <div class="match"><div class="line"><span>Exposed rows</span>
+    <b>2 / 6 · 33.33%</b></div>
+    <div class="bar"><i style="width:100.000000%"></i></div></div>
+    <div class="metadata"><span>Train <b>18</b></span><span>Eval <b>6</b></span>
+    <span>Labels missing from train <b>0</b></span>
+        <span>Missing from evaluation <b>0</b></span><span>Label TV <b>11.11%</b></span></div></article><article>
+    <div><h3>Dice ≥ 0.95</h3><small>16 components · Largest 4 rows</small></div>
+    <div><div class="line"><span>Linked rows</span><b>54.2%</b></div>
+    <div class="bar"><i style="width:54.166667%"></i></div></div>
+    <div class="match"><div class="line"><span>Exposed rows</span>
+    <b>2 / 6 · 33.33%</b></div>
+    <div class="bar"><i style="width:100.000000%"></i></div></div>
+    <div class="metadata"><span>Train <b>18</b></span><span>Eval <b>6</b></span>
+    <span>Labels missing from train <b>0</b></span>
+        <span>Missing from evaluation <b>0</b></span><span>Label TV <b>11.11%</b></span><span>Eval rows shared with baseline <b>6</b></span></div></article><article>
+    <div><h3>Dice ≥ 0.85</h3><small>13 components · Largest 8 rows</small></div>
+    <div><div class="line"><span>Linked rows</span><b>66.7%</b></div>
+    <div class="bar"><i style="width:66.666667%"></i></div></div>
+    <div class="clear"><div class="line"><span>Exposed rows</span>
+    <b>0 / 6 · 0.00%</b></div>
+    <div class="bar"><i style="width:0.000000%"></i></div></div>
+    <div class="metadata"><span>Train <b>18</b></span><span>Eval <b>6</b></span>
+    <span>Labels missing from train <b>0</b></span>
+        <span>Missing from evaluation <b>1</b></span><span>Label TV <b>16.67%</b></span><span>Eval rows shared with baseline <b>0</b></span></div></article><article>
+    <div><h3>Dice ≥ 0.75</h3><small>13 components · Largest 8 rows</small></div>
+    <div><div class="line"><span>Linked rows</span><b>66.7%</b></div>
+    <div class="bar"><i style="width:66.666667%"></i></div></div>
+    <div class="clear"><div class="line"><span>Exposed rows</span>
+    <b>0 / 6 · 0.00%</b></div>
+    <div class="bar"><i style="width:0.000000%"></i></div></div>
+    <div class="metadata"><span>Train <b>18</b></span><span>Eval <b>6</b></span>
+    <span>Labels missing from train <b>0</b></span>
+        <span>Missing from evaluation <b>1</b></span><span>Label TV <b>16.67%</b></span><span>Eval rows shared with baseline <b>0</b></span></div></article><article>
+    <div><h3>Dice ≥ 0.65</h3><small>13 components · Largest 8 rows</small></div>
+    <div><div class="line"><span>Linked rows</span><b>66.7%</b></div>
+    <div class="bar"><i style="width:66.666667%"></i></div></div>
+    <div class="clear"><div class="line"><span>Exposed rows</span>
+    <b>0 / 6 · 0.00%</b></div>
+    <div class="bar"><i style="width:0.000000%"></i></div></div>
+    <div class="metadata"><span>Train <b>18</b></span><span>Eval <b>6</b></span>
+    <span>Labels missing from train <b>0</b></span>
+        <span>Missing from evaluation <b>1</b></span><span>Label TV <b>16.67%</b></span><span>Eval rows shared with baseline <b>0</b></span></div></article></section>
+<footer><h2>Reading the comparison</h2>
+<p>Lower Dice cutoffs join more texts. Chains of matches can force whole groups to move.
+A split cutoff at or below 0.75 rules out exposure at the reference cutoff by construction.
+Zero exposed rows cannot rule out semantic overlap.</p>
+<p>Near matching requires 12 normalized characters on both sides.
+0 empty and 0 short texts remain in the row counts.
+The seed stays fixed, but evaluation membership can change between policies.</p>
+<p>Across 4 classes, label TV measures the total variation distance between the two label distributions. Zero means identical proportions. Missing counts show classes absent from one side.</p><p>SplitLens 0.5.0 · Unicode 14.0.0</p>
+</footer></main></html>
